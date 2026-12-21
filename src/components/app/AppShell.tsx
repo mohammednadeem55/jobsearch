@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [open]);
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-white">
+    <div data-app-shell className="fixed inset-0 flex overflow-hidden bg-white">
       {/* Below md the sidebar is a drawer that slides in; "invisible" keeps it out of the tab order when closed. */}
       <aside
         id="app-sidebar"
@@ -54,8 +54,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div aria-hidden="true" className="fixed inset-0 z-40 bg-ink-900/30 animate-fade md:hidden" onClick={() => setOpen(false)} />
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center gap-2 border-b border-border bg-white px-3 md:hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-white px-3 md:hidden">
           <Button
             ref={menuButton}
             variant="ghost"
@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
           <Logo href="/home" />
         </header>
-        <div className="flex min-h-0 flex-1">{children}</div>
+        <div className="flex min-h-0 flex-1 overflow-hidden">{children}</div>
       </div>
       <Toaster />
     </div>

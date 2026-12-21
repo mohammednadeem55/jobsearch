@@ -148,7 +148,7 @@ export function ChatWorkspace({
     <div className="flex min-h-0 flex-1 flex-col">
       {interview && <InterviewBar job={interview.job} step={interview.step} total={interview.total} onEnd={() => send("End interview")} />}
 
-      <div role="log" aria-live="polite" aria-label="Conversation" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto focus-visible:-outline-offset-3">
+      <div role="log" aria-live="polite" aria-label="Conversation" tabIndex={0} className="scroll-area min-h-0 flex-1 overflow-y-auto focus-visible:-outline-offset-3">
         <div className="mx-auto w-full max-w-[720px] px-4 py-8">
           {messages.length === 0 ? (
             <div className="space-y-8 pt-[6vh] animate-enter">

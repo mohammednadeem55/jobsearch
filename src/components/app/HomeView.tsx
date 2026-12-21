@@ -31,7 +31,7 @@ export function HomeView() {
 
   return (
     <>
-      <main id="main" tabIndex={-1} className="relative flex min-w-0 flex-1 flex-col focus:outline-none">
+      <main id="main" tabIndex={-1} className="relative flex min-h-0 min-w-0 flex-1 flex-col focus:outline-none">
         <div className="flex justify-end px-4 pt-3 xl:hidden">
           <Button
             variant="secondary"
@@ -54,8 +54,8 @@ export function HomeView() {
         aria-label="Dashboard"
         className={
           showDashboard
-            ? "absolute inset-x-0 bottom-0 top-28 z-30 overflow-y-auto border-t border-border bg-white shadow-[var(--shadow-lg)] animate-slide-in-right md:left-72 md:top-16 xl:static xl:w-80 xl:animate-none xl:border-l xl:border-t-0 xl:shadow-none"
-            : "hidden w-80 shrink-0 overflow-y-auto border-l border-border bg-white xl:block"
+            ? "scroll-area absolute inset-x-0 bottom-0 top-28 z-30 min-h-0 overflow-y-auto border-t border-border bg-white shadow-[var(--shadow-lg)] animate-slide-in-right md:left-66 md:top-16 xl:static xl:w-80 xl:animate-none xl:border-l xl:border-t-0 xl:shadow-none"
+            : "scroll-area hidden min-h-0 w-80 shrink-0 overflow-y-auto border-l border-border bg-white xl:block"
         }
       >
         <DashboardPanel />

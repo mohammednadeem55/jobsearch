@@ -223,6 +223,21 @@
   }
 }
 
+/* Signed-in pages are a fixed app shell: the document never scrolls, only its panes do. */
+html:has([data-app-shell]),
+html:has([data-app-shell]) body {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Inner scroll areas: no layout shift when a scrollbar appears, no scroll chaining. */
+.scroll-area {
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-mid) transparent;
+}
+
 /* Shimmer placeholder for simulated loading. */
 .skeleton {
   background: linear-gradient(90deg, #eef1f5 25%, #f7f8fa 37%, #eef1f5 63%);
