@@ -4,6 +4,9 @@ import { AppPage } from "@/components/app";
 import { ButtonLink, Card } from "@/components/ui";
 import { features, getFeature } from "@/lib/features";
 
+// Every slug is prerendered by generateStaticParams, so blocking on params is fine.
+export const instant = false;
+
 export function generateStaticParams() {
   return features.map((f) => ({ feature: f.slug }));
 }
