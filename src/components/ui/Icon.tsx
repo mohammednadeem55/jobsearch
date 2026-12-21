@@ -39,6 +39,8 @@ const paths = {
   bookmark: "M6 3h12v18l-6-4-6 4V3Z",
   keyboard: "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10",
   undo: "M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3",
+  panelLeft: "M4 5h16v14H4zM9.5 5v14",
+  panelRight: "M4 5h16v14H4zM14.5 5v14",
   star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z",
 } as const;
 

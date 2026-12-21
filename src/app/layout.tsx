@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1d4ed8",
+  themeColor: "#ffffff",
 };
 
 /** Root shell only. Each route group ((marketing), (app)) brings its own chrome and <main>. */
@@ -23,7 +23,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en-IN"
       className={`${jakarta.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Restore the saved sidebar/dashboard layout before first paint (no flash). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{for(const n of["sidebar","dashboard"]){const v=localStorage.getItem("jobsearch."+n);if(v==="collapsed")document.documentElement.setAttribute("data-"+n,v)}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col">
         <SkipLink />
         {children}

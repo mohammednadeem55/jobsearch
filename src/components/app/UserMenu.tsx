@@ -51,7 +51,7 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
       onBlur={(e) => !root.current?.contains(e.relatedTarget as Node) && setOpen(false)}
     >
       {open && (
-        <div id={menuId} className="absolute inset-x-0 bottom-full mb-2 rounded-[var(--radius-card)] border border-border bg-white p-1.5 shadow-[var(--shadow-lg)] animate-pop">
+        <div id={menuId} className="absolute inset-x-0 bottom-full mb-2 md:sidebar-collapsed:right-auto md:sidebar-collapsed:w-56 rounded-[var(--radius-card)] border border-border bg-white p-1.5 shadow-[var(--shadow-lg)] animate-pop">
           <ul className="space-y-px">
             <li>
               <Link href="/profile" onClick={close} className={itemClass}>
@@ -95,14 +95,15 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-12 w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2 text-left transition-colors hover:bg-subtle"
+        data-tip={user.name}
+        className="flex min-h-12 w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2 text-left transition-colors hover:bg-subtle md:sidebar-collapsed:justify-center md:sidebar-collapsed:px-0"
       >
         <Avatar initials={initials(user.name)} />
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 md:sidebar-collapsed:sr-only">
           <span className="block truncate text-small font-semibold text-ink-900">{user.name}</span>
           <span className="block truncate text-xs text-ink-600">{user.email}</span>
         </span>
-        <Icon name="chevron" className={`size-4 text-ink-600 transition-transform duration-150 ${open ? "rotate-90" : "-rotate-90"}`} />
+        <Icon name="chevron" className={`size-4 text-ink-600 md:sidebar-collapsed:hidden transition-transform duration-150 ${open ? "rotate-90" : "-rotate-90"}`} />
         <span className="sr-only">Account menu</span>
       </button>
     </div>

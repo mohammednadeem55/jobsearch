@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Badge, ButtonLink, Card } from "@/components/ui";
+import { Badge, ButtonLink, Card, Icon } from "@/components/ui";
 import { applications } from "@/data/applications";
 import { getJob } from "@/data/jobs";
 import {
@@ -110,9 +110,12 @@ function Communication() {
                 <li key={s}>{s}</li>
               ))}
             </ol>
-            <figure className="rounded-[var(--radius-control)] border-l-4 border-brand-700 bg-brand-50 px-4 py-3">
-              <figcaption className="text-small font-semibold text-ink-900">Example answer</figcaption>
-              <blockquote className="mt-1 text-ink-900">{g.example}</blockquote>
+            <figure className="rounded-[var(--radius-control)] border border-border bg-canvas px-4 py-3">
+              <figcaption className="caption flex items-center gap-1.5">
+                <Icon name="chat" className="size-4" />
+                Example answer
+              </figcaption>
+              <blockquote className="mt-1.5 text-ink-900">{g.example}</blockquote>
             </figure>
           </Card>
         </section>

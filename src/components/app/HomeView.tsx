@@ -4,17 +4,21 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChatWorkspace } from "@/components/chat";
 import { DashboardPanel } from "@/components/dashboard";
-import { Button } from "@/components/ui";
+import { DashboardRail } from "@/components/dashboard/DashboardRail";
+import { Button, Icon, Tooltip } from "@/components/ui";
 import { getChat } from "@/data/chats";
+import { NEW_CHAT_EVENT } from "@/lib/events";
+import { setCollapsed, usePanelCollapsed } from "@/lib/panels";
 import { firstName, useSession } from "@/lib/session";
-import { NEW_CHAT_EVENT } from "./SideNav";
+import { cn } from "@/lib/cn";
 
 /**
- * Chat in the middle, dashboard on the right.
- * Below xl the dashboard is hidden behind a toggle so the chat keeps its room.
+ * Chat in the middle, dashboard on the right. From xl up the dashboard can
+ * collapse to a slim rail (remembered, ⌘.); below xl it opens as a sheet.
  */
 export function HomeView() {
-  const [showDashboard, setShowDashboard] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const collapsed = usePanelCollapsed("dashboard");
   const user = useSession();
   // /home?prompt=... (from a Prepare page) pre-fills the message box.
   const params = useSearchParams();
@@ -29,36 +33,47 @@ export function HomeView() {
     return () => window.removeEventListener(NEW_CHAT_EVENT, reset);
   }, []);
 
+  const hide = () => {
+    if (window.matchMedia("(min-width: 1280px)").matches) setCollapsed("dashboard", true);
+    else setSheetOpen(false);
+  };
+
   return (
     <>
       <main id="main" tabIndex={-1} className="relative flex min-h-0 min-w-0 flex-1 flex-col focus:outline-none">
         <div className="flex justify-end px-4 pt-3 xl:hidden">
-          <Button
-            variant="secondary"
-            aria-expanded={showDashboard}
-            aria-controls="dashboard"
-            onClick={() => setShowDashboard((v) => !v)}
-          >
-            {showDashboard ? "Hide dashboard" : "Show dashboard"}
+          <Button variant="secondary" size="sm" aria-expanded={sheetOpen} aria-controls="dashboard" onClick={() => setSheetOpen((v) => !v)}>
+            <Icon name="panelRight" className="size-4" />
+            {sheetOpen ? "Hide dashboard" : "Show dashboard"}
           </Button>
         </div>
-        <ChatWorkspace
-          key={`${saved?.id ?? "new"}-${fresh}`}
-          userName={firstName(user.name)}
-          initialPrompt={prompt}
-          initialMessages={saved?.messages}
-        />
+        <ChatWorkspace key={`${saved?.id ?? "new"}-${fresh}`} userName={firstName(user.name)} initialPrompt={prompt} initialMessages={saved?.messages} />
       </main>
       <aside
         id="dashboard"
         aria-label="Dashboard"
-        className={
-          showDashboard
-            ? "scroll-area absolute inset-x-0 bottom-0 top-28 z-30 min-h-0 overflow-y-auto border-t border-border bg-white shadow-[var(--shadow-lg)] animate-slide-in-right md:left-66 md:top-16 xl:static xl:w-80 xl:animate-none xl:border-l xl:border-t-0 xl:shadow-none"
-            : "scroll-area hidden min-h-0 w-80 shrink-0 overflow-y-auto border-l border-border bg-white xl:block"
-        }
+        className={cn(
+          "min-h-0 shrink-0 flex-col border-border bg-white",
+          // Below xl: a sheet over the chat, opened with the button above.
+          sheetOpen ? "absolute inset-x-0 bottom-0 top-28 z-30 flex border-t shadow-[var(--shadow-lg)] animate-slide-in-right md:top-16" : "hidden",
+          // xl and up: a column that collapses to a 56px rail.
+          "xl:static xl:z-auto xl:flex xl:w-80 xl:animate-none xl:border-l xl:border-t-0 xl:shadow-none xl:[transition:width_200ms_var(--ease-out)] xl:dash-collapsed:w-14 motion-reduce:xl:transition-none",
+        )}
       >
-        <DashboardPanel />
+        <div className="scroll-area min-h-0 flex-1 overflow-y-auto xl:dash-collapsed:hidden">
+          <DashboardPanel
+            action={
+              <Tooltip content="Hide dashboard (⌘.)" side="left">
+                <Button size="icon-sm" variant="ghost" aria-label="Hide dashboard" aria-expanded={!collapsed || sheetOpen} aria-controls="dashboard" onClick={hide}>
+                  <Icon name="panelRight" className="size-[18px]" />
+                </Button>
+              </Tooltip>
+            }
+          />
+        </div>
+        <div className="hidden xl:dash-collapsed:block">
+          <DashboardRail onExpand={() => setCollapsed("dashboard", false)} />
+        </div>
       </aside>
     </>
   );

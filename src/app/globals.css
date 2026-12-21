@@ -111,6 +111,10 @@
   --animate-pulse-ring: pulse-ring 1.4s ease-out infinite;
 }
 
+/* Collapsed desktop panels (set on <html> by src/lib/panels.ts). */
+@custom-variant sidebar-collapsed (&:where([data-sidebar="collapsed"] *));
+@custom-variant dash-collapsed (&:where([data-dashboard="collapsed"] *));
+
 /* Section labels: small, medium weight, uppercase. */
 @utility caption {
   font-size: var(--text-caption);

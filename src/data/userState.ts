@@ -40,8 +40,10 @@ export function setAttention(id: string, state: AttentionState | null) {
   attentionStore.write(state ? { ...rest, [id]: state } : rest);
 }
 
-/** Whether the home dashboard is open, remembered separately for wide and narrow screens. */
-export const dashboardStore = createLocalStore<{ wide?: boolean; narrow?: boolean }>("jobsearch.dashboard", {}, record);
+/** Snooze an attention item for a day. */
+export function snoozeAttention(id: string) {
+  setAttention(id, { status: "snoozed", until: Date.now() + 24 * 60 * 60 * 1000 });
+}
 
 /** Single-key shortcuts ("?" and "/") can be turned off (WCAG 2.1.4). */
 export const shortcutsStore = createLocalStore<boolean>("jobsearch.singleKeyShortcuts", true, (v) => v !== false);

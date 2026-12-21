@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Icon, ProgressRing } from "@/components/ui";
+import { useState, type FormEvent } from "react";
+import { Button, Icon, ProgressRing, toast } from "@/components/ui";
+import { profileStore } from "@/data/profile";
 import { useProfileTasks } from "@/data/hooks";
 
 /** Profile checklist; each item links to its section on /profile. */
@@ -9,6 +11,19 @@ export function ProfileCompletion({ showLink = true }: { showLink?: boolean }) {
   const tasks = useProfileTasks();
   const done = tasks.filter((t) => t.done).length;
   const pct = (done / tasks.length) * 100;
+  const [adding, setAdding] = useState(false);
+  const [skill, setSkill] = useState("");
+
+  function addSkill(e: FormEvent) {
+    e.preventDefault();
+    const value = skill.trim();
+    if (!value) return;
+    const p = profileStore.read();
+    profileStore.write({ ...p, skills: p.skills.trim() ? `${p.skills}, ${value}` : value });
+    toast(`Added “${value}” to your skills.`);
+    setSkill("");
+    setAdding(false);
+  }
 
   return (
     <div className="space-y-3">
@@ -26,19 +41,19 @@ export function ProfileCompletion({ showLink = true }: { showLink?: boolean }) {
           <li key={t.id}>
             <Link
               href={t.href}
-              className="flex min-h-9 items-center gap-2 rounded-[var(--radius-control)] px-1.5 transition-colors hover:bg-brand-50"
+              className="flex min-h-9 items-center gap-2 rounded-[var(--radius-control)] px-1.5 transition-colors hover:bg-subtle"
             >
               <span
                 aria-hidden="true"
                 className={
                   t.done
-                    ? "grid size-5 shrink-0 place-items-center rounded-full bg-success-700 text-white"
+                    ? "grid size-5 shrink-0 place-items-center rounded-full bg-success-50 text-success-700 ring-1 ring-success-700/20"
                     : "size-5 shrink-0 rounded-full border-2 border-border-strong"
                 }
               >
                 {t.done && <Icon name="check" className="size-3.5" strokeWidth={2.5} />}
               </span>
-              <span className={t.done ? "text-ink-600" : "text-ink-900 underline underline-offset-4"}>
+              <span className={t.done ? "text-ink-600" : "text-ink-900"}>
                 {t.label}
                 <span className="sr-only">{t.done ? " (done)" : " (to do)"}</span>
               </span>
@@ -46,8 +61,32 @@ export function ProfileCompletion({ showLink = true }: { showLink?: boolean }) {
           </li>
         ))}
       </ul>
+      {adding ? (
+        <form onSubmit={addSkill} className="flex gap-2 animate-fade">
+          <label htmlFor="quick-skill" className="sr-only">
+            Skill to add
+          </label>
+          <input
+            id="quick-skill"
+            autoFocus
+            value={skill}
+            onChange={(e) => setSkill(e.currentTarget.value)}
+            onKeyDown={(e) => e.key === "Escape" && setAdding(false)}
+            placeholder="e.g. React, SQL"
+            className="min-h-9 min-w-0 flex-1 rounded-[var(--radius-control)] border border-border-strong px-2.5 text-small text-ink-900 placeholder:text-ink-600"
+          />
+          <Button size="sm" type="submit" disabled={!skill.trim()}>
+            Add
+          </Button>
+        </form>
+      ) : (
+        <Button size="sm" variant="secondary" className="w-full" onClick={() => setAdding(true)}>
+          <Icon name="plus" className="size-4" />
+          Add a skill
+        </Button>
+      )}
       {showLink && (
-        <Link href="/profile" className="inline-flex min-h-8 items-center text-small font-medium text-brand-700 underline underline-offset-4">
+        <Link href="/profile" className="inline-flex min-h-9 items-center gap-1 rounded-md text-small font-semibold text-brand-700 hover:underline">
           Complete your profile
         </Link>
       )}

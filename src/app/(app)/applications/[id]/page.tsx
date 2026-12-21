@@ -56,10 +56,10 @@ export default async function ApplicationPage({ params }: PageProps<"/applicatio
         <h2 id="timeline" className="text-h3">
           Timeline
         </h2>
-        <ol className="space-y-0 border-l-2 border-brand-200 pl-6">
+        <ol className="space-y-0 border-l border-border pl-6">
           {app.timeline.map((step, i) => (
             <li key={i} className="relative pb-6 last:pb-0">
-              <span aria-hidden="true" className="absolute -left-[33px] top-1 size-4 rounded-full border-2 border-white bg-brand-700" />
+              <span aria-hidden="true" className="absolute -left-[30.5px] top-1.5 size-3 rounded-full border-2 border-brand-700 bg-white" />
               <p className="text-small text-ink-600">{step.date}</p>
               <p className="font-medium">{step.label}</p>
               {step.detail && <p className="text-small text-ink-700">{step.detail}</p>}
