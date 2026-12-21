@@ -7,8 +7,14 @@ import { Button } from "@/components/ui";
  * Message box. Enter sends, Shift+Enter adds a new line.
  * The mic button is a placeholder for voice input.
  */
-export function Composer({ onSend }: { onSend: (text: string) => void }) {
-  const [draft, setDraft] = useState("");
+export function Composer({
+  onSend,
+  initialDraft = "",
+}: {
+  onSend: (text: string) => void;
+  initialDraft?: string;
+}) {
+  const [draft, setDraft] = useState(initialDraft);
 
   function send() {
     const text = draft.trim();

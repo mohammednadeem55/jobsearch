@@ -17,7 +17,7 @@ const suggestions = [
  * The main chat area. Replies are placeholders until the AI is connected;
  * replace `reply()` with a call to the chat API.
  */
-export function ChatWorkspace({ userName }: { userName: string }) {
+export function ChatWorkspace({ userName, initialPrompt }: { userName: string; initialPrompt?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -77,7 +77,7 @@ export function ChatWorkspace({ userName }: { userName: string }) {
         </div>
       </div>
       <div className="mx-auto w-full max-w-3xl px-4 pb-4">
-        <Composer onSend={send} />
+        <Composer key={initialPrompt} onSend={send} initialDraft={initialPrompt} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ChatWorkspace } from "@/components/chat";
 import { DashboardPanel } from "@/components/dashboard";
@@ -12,6 +13,8 @@ import { user } from "@/data/dashboard";
  */
 export function HomeView() {
   const [showDashboard, setShowDashboard] = useState(false);
+  // /home?prompt=... (from a Prepare page) pre-fills the message box.
+  const prompt = useSearchParams().get("prompt") ?? undefined;
 
   return (
     <>
@@ -26,7 +29,7 @@ export function HomeView() {
             {showDashboard ? "Hide dashboard" : "Show dashboard"}
           </Button>
         </div>
-        <ChatWorkspace userName={user.name} />
+        <ChatWorkspace userName={user.name} initialPrompt={prompt} />
       </main>
       <aside
         id="dashboard"

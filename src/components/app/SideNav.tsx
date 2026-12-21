@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { buttonClasses, Logo } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { notifications, recentChats, user } from "@/data/dashboard";
+import { features } from "@/lib/features";
 
 const unread = notifications.filter((n) => n.unread).length;
 
@@ -59,6 +60,36 @@ export function SideNav({ onNavigate }: { onNavigate?: () => void }) {
             );
           })}
         </ul>
+
+        <div>
+          <h2 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-ink-600">
+            Prepare
+          </h2>
+          <ul className="space-y-1">
+            {features.map((f) => {
+              const href = `/prepare/${f.slug}`;
+              const current = pathname === href;
+              return (
+                <li key={f.slug}>
+                  <Link
+                    href={href}
+                    onClick={onNavigate}
+                    aria-current={current ? "page" : undefined}
+                    className={cn(
+                      itemClasses,
+                      current
+                        ? "bg-brand-50 text-brand-800 shadow-[inset_3px_0_0_var(--color-brand-700)]"
+                        : "text-ink-700 hover:bg-surface-muted hover:text-ink-900",
+                    )}
+                  >
+                    <span aria-hidden="true">{f.icon}</span>
+                    <span className="flex-1">{f.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
         <div>
           <h2 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-ink-600">
