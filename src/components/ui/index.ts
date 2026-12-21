@@ -16,3 +16,4 @@ export { Tooltip } from "./Tooltip";
 export { EmptyState } from "./EmptyState";
 export { Avatar } from "./Avatar";
 export { UnderlineTabs, SegmentedControl } from "./Tabs";
+export { Spinner } from "./Spinner";

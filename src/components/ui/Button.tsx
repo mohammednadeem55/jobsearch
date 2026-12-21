@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
+import { Spinner } from "./Spinner";
 
 type Variant = "primary" | "secondary" | "ghost" | "destructive" | "inverse";
 type Size = "sm" | "md" | "lg" | "icon" | "icon-sm";
@@ -34,8 +35,32 @@ export function buttonClasses({ variant = "primary", size = "md", className }: C
   return cn(base, variants[variant], sizes[size], className);
 }
 
-export function Button({ variant, size, className, type = "button", ...props }: Common & ComponentProps<"button">) {
-  return <button type={type} className={buttonClasses({ variant, size, className })} {...props} />;
+/**
+ * `loading` shows a spinner in place of the icon, marks the button busy and
+ * blocks repeat clicks. Pair it with a present-tense label ("Saving…").
+ */
+export function Button({
+  variant,
+  size,
+  className,
+  type = "button",
+  loading,
+  disabled,
+  children,
+  ...props
+}: Common & ComponentProps<"button"> & { loading?: boolean }) {
+  return (
+    <button
+      type={type}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
+      className={buttonClasses({ variant, size, className: cn(loading && "disabled:opacity-80 [&>svg:not(.animate-spin)]:hidden", className) })}
+      {...props}
+    >
+      {loading && <Spinner />}
+      {children}
+    </button>
+  );
 }
 
 /** A link that looks like a button. Use for navigation, not actions. */

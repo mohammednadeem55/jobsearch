@@ -242,6 +242,28 @@ html:has([data-app-shell]) body {
   scrollbar-color: var(--color-border-mid) transparent;
 }
 
+/* Disclosures (<details>) open and close smoothly where supported. */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 200ms var(--ease-out),
+      content-visibility 200ms allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    details::details-content {
+      transition: none;
+    }
+  }
+}
+
 /* Shimmer placeholder for simulated loading. */
 .skeleton {
   background: linear-gradient(90deg, #eef1f5 25%, #f7f8fa 37%, #eef1f5 63%);

@@ -20,8 +20,8 @@ export default function JobsPage() {
               {domain}
             </h2>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {inDomain.map((job) => (
-                <li key={job.id}>
+              {inDomain.map((job, i) => (
+                <li key={job.id} className="animate-enter" style={{ animationDelay: `${Math.min(i, 6) * 40}ms` }}>
                   <div className="group relative flex h-full gap-4 rounded-[var(--radius-card)] border border-border bg-white p-5 transition-[border-color,box-shadow] duration-200 hover:border-border-mid hover:shadow-[var(--shadow-md)] has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-700">
                     <CompanyMark name={job.company} />
                     <div className="min-w-0 flex-1 space-y-2">

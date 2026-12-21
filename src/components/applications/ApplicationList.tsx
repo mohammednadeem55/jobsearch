@@ -55,10 +55,10 @@ export function ApplicationList() {
         </EmptyState>
       ) : (
         <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-card)] border border-border bg-white">
-          {shown.map((app) => {
+          {shown.map((app, i) => {
             const job = jobFor(app);
             return (
-              <li key={app.id} className="group relative flex items-start gap-4 px-4 py-4 transition-colors hover:bg-canvas sm:items-center sm:px-5">
+              <li key={app.id} style={{ animationDelay: `${Math.min(i, 6) * 30}ms` }} className="group relative flex items-start gap-4 px-4 py-4 transition-colors animate-enter hover:bg-canvas sm:items-center sm:px-5">
                 <CompanyMark name={job.company} />
                 <div className="min-w-0 flex-1 space-y-1 sm:grid sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:items-center sm:gap-6 sm:space-y-0">
                   <div className="min-w-0">

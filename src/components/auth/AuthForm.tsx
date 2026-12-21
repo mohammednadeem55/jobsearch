@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button, Card, TextField } from "@/components/ui";
 import { demoUser, setSession } from "@/lib/session";
 
@@ -27,7 +27,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const text = copy[mode];
 
-  function signIn(name: string, email: string) {
+  // Which button started signing in, so only that one shows a spinner.
+  const [busy, setBusy] = useState<"form" | "demo" | null>(null);
+
+  function signIn(name: string, email: string, via: "form" | "demo") {
+    setBusy(via);
     setSession({ name, email });
     router.push("/home");
   }
@@ -37,13 +41,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const data = new FormData(event.currentTarget);
     const email = String(data.get("email") ?? "").trim();
     const name = String(data.get("name") ?? "").trim() || nameFromEmail(email) || demoUser.name;
-    signIn(name, email || demoUser.email);
+    signIn(name, email || demoUser.email, "form");
   }
 
   return (
-    <Card className="w-full max-w-md space-y-6 p-8">
+    <Card className="w-full max-w-md space-y-6 p-6 shadow-[var(--shadow-sm)] sm:p-8">
       <h1 className="text-h2">{text.title}</h1>
-      <p className="rounded-[var(--radius-control)] bg-brand-50 px-4 py-3 text-small text-ink-900">
+      <p className="flex items-start gap-2 rounded-[var(--radius-control)] border border-border bg-canvas px-3.5 py-3 text-small text-ink-700">
         Demo mode: any details work and nothing is saved.
       </p>
       <form onSubmit={onSubmit} noValidate className="space-y-5">
@@ -55,21 +59,23 @@ export function AuthForm({ mode }: { mode: Mode }) {
           type="password"
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
         />
-        <Button type="submit" className="w-full">
-          {text.submit}
+        <Button type="submit" className="w-full" loading={busy === "form"} disabled={busy !== null}>
+          {busy === "form" ? (mode === "signup" ? "Creating account…" : "Logging in…") : text.submit}
         </Button>
         <Button
           type="button"
           variant="secondary"
           className="w-full"
-          onClick={() => signIn(demoUser.name, demoUser.email)}
+          loading={busy === "demo"}
+          disabled={busy !== null}
+          onClick={() => signIn(demoUser.name, demoUser.email, "demo")}
         >
-          Continue with demo account
+          {busy === "demo" ? "Opening demo…" : "Continue with demo account"}
         </Button>
       </form>
       <p className="text-small text-ink-600">
         {text.switchText}{" "}
-        <Link href={text.switchHref} className="font-medium text-brand-700 underline underline-offset-4">
+        <Link href={text.switchHref} className="font-semibold text-brand-700 hover:underline">
           {text.switchLink}
         </Link>
       </p>

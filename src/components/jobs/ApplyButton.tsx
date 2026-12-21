@@ -30,14 +30,14 @@ export function ApplyButton({ jobId }: { jobId: string }) {
 
   return (
     <div className="space-y-3">
-      {!mine && !sending && (
+      {!mine && (
         <Button
           className="w-full"
+          loading={sending}
           onClick={() => {
             // Simulate tailoring and sending the resume for a moment.
-            // Focus moves to the result area so it isn't lost when the button goes.
+            // Afterwards focus moves to the result, since the button goes away.
             setSending(true);
-            requestAnimationFrame(() => statusRef.current?.focus());
             setTimeout(() => {
               applyToJob(jobId);
               setSending(false);
@@ -47,7 +47,7 @@ export function ApplyButton({ jobId }: { jobId: string }) {
           }}
         >
           <Icon name="send" className="size-4" />
-          Apply with tailored resume
+          {sending ? "Applying…" : "Apply with tailored resume"}
         </Button>
       )}
       {sending && (

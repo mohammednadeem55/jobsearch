@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Button, Card, TextField, toast } from "@/components/ui";
 import { useProfile } from "@/data/hooks";
 import { defaultProfile, profileStore, type Profile } from "@/data/profile";
+import { usePending } from "@/lib/usePending";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -31,6 +32,7 @@ export function ProfileForm() {
 
 function Form({ initial, status, setStatus }: { initial: Profile; status: string; setStatus: (s: string) => void }) {
   const [profile, setProfile] = useState(initial);
+  const [saving, run] = usePending(600);
 
   const field = (key: keyof Profile) => ({
     name: key,
@@ -44,9 +46,11 @@ function Form({ initial, status, setStatus }: { initial: Profile; status: string
 
   function save(event: FormEvent) {
     event.preventDefault();
-    profileStore.write(profile);
-    setStatus("Profile saved.");
-    toast("Profile saved.");
+    run(() => {
+      profileStore.write(profile);
+      setStatus("Profile saved.");
+      toast("Profile saved.");
+    });
   }
 
   return (
@@ -110,7 +114,7 @@ function Form({ initial, status, setStatus }: { initial: Profile; status: string
       </Section>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit">Save profile</Button>
+        <Button type="submit" loading={saving}>{saving ? "Saving…" : "Save profile"}</Button>
         <Button
           type="button"
           variant="ghost"
