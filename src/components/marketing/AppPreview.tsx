@@ -16,7 +16,7 @@ export function AppPreview() {
           <span className="ml-3 rounded-md bg-white px-2.5 py-0.5 text-xs text-ink-600 ring-1 ring-border">jobsearch.app/home</span>
         </div>
         <div className="grid grid-cols-[1fr_9.5rem]">
-          <div className="space-y-3 p-4 text-sm">
+          <div className="space-y-3 p-4 text-small">
             <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-md bg-brand-700 px-3.5 py-2.5 text-white">
               I have a Frontend Engineer interview at Acme Fintech on Tuesday.
             </div>
@@ -34,13 +34,13 @@ export function AppPreview() {
             </div>
           </div>
           <div className="space-y-2 border-l border-border bg-canvas p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-600">Dashboard</p>
+            <p className="caption">Dashboard</p>
             <div className="rounded-xl border border-border bg-white p-2.5 shadow-[var(--shadow-xs)]">
-              <p className="text-xl font-semibold text-brand-700">6</p>
-              <p className="text-xs font-medium text-navy-900">Applied</p>
+              <p className="text-h3 text-brand-700">6</p>
+              <p className="text-xs font-medium text-ink-900">Applied</p>
             </div>
             <div className="rounded-xl border border-border bg-white p-2.5 shadow-[var(--shadow-xs)]">
-              <p className="flex items-center gap-1 text-xs font-medium text-navy-900">
+              <p className="flex items-center gap-1 text-xs font-medium text-ink-900">
                 <Icon name="calendar" className="size-3.5 text-brand-700" /> Interview
               </p>
               <p className="text-xs text-ink-600">Tue, 11:00 AM</p>

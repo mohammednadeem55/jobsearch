@@ -6,7 +6,7 @@ import { StatGrid } from "./StatGrid";
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
-      <h3 id={id} className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-600">
+      <h3 id={id} className="caption">
         {title}
       </h3>
       {children}
@@ -18,7 +18,7 @@ function Block({ id, title, children }: { id: string; title: string; children: R
 export function DashboardPanel() {
   return (
     <div className="space-y-7 p-5">
-      <h2 className="text-lg font-semibold tracking-tight">Your dashboard</h2>
+      <h2 className="text-h3">Your dashboard</h2>
       <Block id="dash-applications" title="Applications">
         <StatGrid />
       </Block>

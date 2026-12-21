@@ -45,7 +45,7 @@ export function ResumeBuilder() {
   return (
     <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
       <nav aria-label="Resume versions">
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-600">
+        <h2 className="mb-2 caption">
           Versions
         </h2>
         <ul className="space-y-1">
@@ -62,7 +62,7 @@ export function ResumeBuilder() {
                   scroll={false}
                   aria-current={current ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium transition-colors duration-200",
+                    "flex min-h-11 items-center rounded-[var(--radius-control)] px-3 text-small font-medium transition-colors duration-200",
                     current
                       ? "bg-brand-700 text-white shadow-[var(--shadow-sm)]"
                       : "text-ink-900 hover:bg-brand-50",
@@ -93,20 +93,20 @@ export function ResumeBuilder() {
         ) : (
           <Card className="space-y-5 animate-enter">
             <header className="border-b border-border pb-4">
-              <p className="text-2xl font-semibold">{user.name}</p>
+              <p className="text-h2">{user.name}</p>
               <p className="text-ink-700">{headline}</p>
-              <p className="text-sm text-ink-600">
+              <p className="text-small text-ink-600">
                 {user.email} · +91 98765 43210 · Bengaluru
               </p>
             </header>
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-brand-800">
+              <h3 className="caption">
                 Summary
               </h3>
               <p className="mt-1 text-ink-900">{summary}</p>
             </div>
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-brand-800">
+              <h3 className="caption">
                 Experience
               </h3>
               {experience.map((e) => (
@@ -126,13 +126,13 @@ export function ResumeBuilder() {
               ))}
             </div>
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-brand-800">
+              <h3 className="caption">
                 Skills
               </h3>
               <p className="mt-1 text-ink-900">{skills.join(" · ")}</p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-brand-800">
+              <h3 className="caption">
                 Education
               </h3>
               <p className="mt-1 text-ink-900">{baseResume.education}</p>

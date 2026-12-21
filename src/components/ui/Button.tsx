@@ -2,64 +2,43 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "inverse";
-type Size = "md" | "lg";
+type Variant = "primary" | "secondary" | "ghost" | "destructive" | "inverse";
+type Size = "sm" | "md" | "lg" | "icon" | "icon-sm";
 
-// Hover lifts by 1px with a soft shadow; press settles to 0.98. Both are
-// switched off under prefers-reduced-motion (motion-safe:).
+// Calm by design: colour changes on hover, a slight settle on press (off under reduced motion).
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium select-none transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-[var(--ease-out)] motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 aria-disabled:opacity-60";
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] font-semibold select-none whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out)] motion-safe:active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:shrink-0";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-brand-700 text-white shadow-[var(--shadow-sm)] hover:bg-brand-800 hover:shadow-[var(--shadow-md)]",
-  secondary:
-    "border border-brand-700/70 bg-white text-brand-700 shadow-[var(--shadow-xs)] hover:border-brand-700 hover:bg-brand-50 hover:shadow-[var(--shadow-sm)]",
-  ghost: "text-brand-700 hover:bg-brand-50 motion-safe:hover:translate-y-0",
+  primary: "bg-brand-700 text-white shadow-[var(--shadow-xs)] hover:bg-brand-800 active:bg-brand-900",
+  secondary: "border border-border-mid bg-white text-ink-900 shadow-[var(--shadow-xs)] hover:border-ink-400 hover:bg-canvas active:bg-subtle",
+  ghost: "text-ink-700 hover:bg-subtle hover:text-ink-900 active:bg-border",
+  destructive: "bg-danger-700 text-white shadow-[var(--shadow-xs)] hover:bg-[#991b1b] active:bg-[#7f1d1d]",
   /** For use on brand-coloured backgrounds. */
-  inverse: "bg-white text-brand-800 shadow-[var(--shadow-sm)] hover:bg-brand-50 hover:shadow-[var(--shadow-md)]",
+  inverse: "bg-white text-brand-800 shadow-[var(--shadow-xs)] hover:bg-brand-50",
 };
 
-// Both sizes clear the 24x24 px minimum target size (WCAG 2.5.8); md is 44px tall.
+// Controls are 40–44 px tall (well above the 24 px target minimum, WCAG 2.5.8).
 const sizes: Record<Size, string> = {
-  md: "min-h-11 px-4 text-sm",
-  lg: "min-h-12 px-6 text-base",
+  sm: "min-h-9 px-3 text-small",
+  md: "min-h-10 px-4 text-small",
+  lg: "min-h-11 px-5 text-body",
+  /** Icon-only: always pass aria-label. */
+  icon: "size-10",
+  "icon-sm": "size-9",
 };
 
 type Common = { variant?: Variant; size?: Size };
 
-export function buttonClasses({
-  variant = "primary",
-  size = "md",
-  className,
-}: Common & { className?: string } = {}) {
+export function buttonClasses({ variant = "primary", size = "md", className }: Common & { className?: string } = {}) {
   return cn(base, variants[variant], sizes[size], className);
 }
 
-export function Button({
-  variant,
-  size,
-  className,
-  type = "button",
-  ...props
-}: Common & ComponentProps<"button">) {
-  return (
-    <button
-      type={type}
-      className={buttonClasses({ variant, size, className })}
-      {...props}
-    />
-  );
+export function Button({ variant, size, className, type = "button", ...props }: Common & ComponentProps<"button">) {
+  return <button type={type} className={buttonClasses({ variant, size, className })} {...props} />;
 }
 
 /** A link that looks like a button. Use for navigation, not actions. */
-export function ButtonLink({
-  variant,
-  size,
-  className,
-  ...props
-}: Common & ComponentProps<typeof Link>) {
-  return (
-    <Link className={buttonClasses({ variant, size, className })} {...props} />
-  );
+export function ButtonLink({ variant, size, className, ...props }: Common & ComponentProps<typeof Link>) {
+  return <Link className={buttonClasses({ variant, size, className })} {...props} />;
 }

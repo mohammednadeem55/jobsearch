@@ -42,8 +42,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   return (
     <Card className="w-full max-w-md space-y-6 p-8">
-      <h1 className="text-2xl font-semibold">{text.title}</h1>
-      <p className="rounded-[var(--radius-control)] bg-brand-50 px-4 py-3 text-sm text-ink-900">
+      <h1 className="text-h2">{text.title}</h1>
+      <p className="rounded-[var(--radius-control)] bg-brand-50 px-4 py-3 text-small text-ink-900">
         Demo mode: any details work and nothing is saved.
       </p>
       <form onSubmit={onSubmit} noValidate className="space-y-5">
@@ -67,7 +67,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           Continue with demo account
         </Button>
       </form>
-      <p className="text-sm text-ink-600">
+      <p className="text-small text-ink-600">
         {text.switchText}{" "}
         <Link href={text.switchHref} className="font-medium text-brand-700 underline underline-offset-4">
           {text.switchLink}

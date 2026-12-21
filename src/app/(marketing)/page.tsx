@@ -39,14 +39,14 @@ export default function LandingPage() {
         />
         <Container className="grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div className="space-y-6 animate-enter">
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3 py-1 text-sm font-medium text-brand-800 shadow-[var(--shadow-xs)] backdrop-blur">
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3 py-1 text-small font-medium text-brand-800 shadow-[var(--shadow-xs)] backdrop-blur">
               <Icon name="sparkle" className="size-4 text-brand-700" />
               For IT job seekers in India
             </p>
-            <h1 id="hero-heading" className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 id="hero-heading" className="text-h1 sm:text-display">
               Clear the interview for the job you actually want.
             </h1>
-            <p className="max-w-xl text-lg text-ink-600">
+            <p className="max-w-xl text-lead text-ink-600">
               Chat with an AI coach that preps you for a specific job and company, runs mock
               interviews, and writes a resume tailored to that role.
             </p>
@@ -68,11 +68,11 @@ export default function LandingPage() {
           {steps.map((step, i) => (
             <li key={step.title}>
               <Card interactive className="h-full space-y-2">
-                <p className="grid size-8 place-items-center rounded-full bg-brand-700 text-sm font-semibold text-white">
+                <p className="grid size-8 place-items-center rounded-full bg-brand-700 text-small font-semibold text-white">
                   <span className="sr-only">Step </span>
                   {i + 1}
                 </p>
-                <h3 className="text-lg font-semibold">{step.title}</h3>
+                <h3 className="text-h3">{step.title}</h3>
                 <p className="text-ink-600">{step.body}</p>
               </Card>
             </li>
@@ -83,8 +83,8 @@ export default function LandingPage() {
       <Section id="pricing" title="Simple pricing">
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="space-y-3">
-            <h3 className="text-lg font-semibold">Free</h3>
-            <p className="text-3xl font-semibold">$0</p>
+            <h3 className="text-h3">Free</h3>
+            <p className="text-h1">$0</p>
             <ul className="list-disc space-y-1 pl-5 text-ink-600">
               <li>Chat with the assistant</li>
               <li>Browse jobs and track applications</li>
@@ -92,9 +92,9 @@ export default function LandingPage() {
             </ul>
           </Card>
           <Card className="space-y-3 border-brand-700 ring-1 ring-brand-700">
-            <h3 className="text-lg font-semibold">Interview prep</h3>
-            <p className="text-3xl font-semibold">
-              ~$2 <span className="text-base font-normal text-ink-600">per interview, one time</span>
+            <h3 className="text-h3">Interview prep</h3>
+            <p className="text-h1">
+              ~$2 <span className="text-body font-normal text-ink-600">per interview, one time</span>
             </p>
             <ul className="list-disc space-y-1 pl-5 text-ink-600">
               <li>Prep pack for that job and company</li>
@@ -122,7 +122,7 @@ export default function LandingPage() {
       <section aria-labelledby="cta-heading" className="relative isolate overflow-hidden bg-gradient-to-br from-brand-700 to-navy-900 py-16 text-white">
         <Container className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
-            <h2 id="cta-heading" className="text-3xl font-semibold text-white">Your next interview starts here</h2>
+            <h2 id="cta-heading" className="text-h1 text-white">Your next interview starts here</h2>
             <p className="text-brand-100">Sign up free and tell us which job you&apos;re going for.</p>
           </div>
           <ButtonLink href="/signup" size="lg" variant="inverse">

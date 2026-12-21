@@ -1,47 +1,55 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppPage } from "@/components/app";
-import { Badge, Card } from "@/components/ui";
+import { CompanyMark } from "@/components/applications/ApplicationList";
+import { Icon } from "@/components/ui";
 import { domains, jobs } from "@/data/jobs";
 
 export const metadata: Metadata = { title: "Jobs" };
 
 export default function JobsPage() {
   return (
-    <AppPage title="Jobs" description="Sample IT roles across six domains. Open one to see details, prepare or apply.">
+    <AppPage eyebrow="Workspace" icon="briefcase" title="Jobs" description="Sample IT roles across six domains. Open one to see details, prepare or apply.">
       {domains.map((domain) => {
         const inDomain = jobs.filter((j) => j.domain === domain);
         if (!inDomain.length) return null;
         const id = `domain-${domain.toLowerCase().replace(/[^a-z]+/g, "-")}`;
         return (
           <section key={domain} aria-labelledby={id} className="space-y-3">
-            <h2 id={id} className="text-lg font-semibold">
+            <h2 id={id} className="caption">
               {domain}
             </h2>
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {inDomain.map((job) => (
                 <li key={job.id}>
-                  <Card interactive className="relative flex h-full flex-col gap-3 focus-within:ring-2 focus-within:ring-brand-700">
-                    <h3 className="text-lg font-semibold">
-                      {/* The link covers the whole card so the card is one click target. */}
-                      <Link href={`/jobs/${job.id}`} className="text-brand-700 underline underline-offset-4 after:absolute after:inset-0 focus:outline-none">
-                        {job.title}
-                      </Link>
-                    </h3>
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                      <dt className="text-ink-600">Company</dt>
-                      <dd>{job.company}</dd>
-                      <dt className="text-ink-600">Location</dt>
-                      <dd>{job.location}</dd>
-                      <dt className="text-ink-600">Experience</dt>
-                      <dd>{job.experience}</dd>
-                      <dt className="text-ink-600">Salary</dt>
-                      <dd>{job.salary}</dd>
-                    </dl>
-                    <div className="mt-auto">
-                      <Badge tone="neutral">Posted {job.posted}</Badge>
+                  <div className="group relative flex h-full gap-4 rounded-[var(--radius-card)] border border-border bg-white p-5 transition-[border-color,box-shadow] duration-200 hover:border-border-mid hover:shadow-[var(--shadow-md)] has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-700">
+                    <CompanyMark name={job.company} />
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div>
+                        <h3 className="text-body font-semibold text-ink-900">
+                          {/* The link covers the whole card so the card is one click target. */}
+                          <Link href={`/jobs/${job.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+                            {job.title}
+                          </Link>
+                        </h3>
+                        <p className="text-small text-ink-600">
+                          {job.company} · {job.location}
+                        </p>
+                      </div>
+                      <p className="flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-700">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon name="chart" className="size-4 text-ink-400" />
+                          {job.salary}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon name="clock" className="size-4 text-ink-400" />
+                          {job.experience}
+                        </span>
+                      </p>
+                      <p className="text-xs text-ink-600">Posted {job.posted}</p>
                     </div>
-                  </Card>
+                    <Icon name="chevron" className="size-4 shrink-0 self-center text-ink-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink-700" />
+                  </div>
                 </li>
               ))}
             </ul>

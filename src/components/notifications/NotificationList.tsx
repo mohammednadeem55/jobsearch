@@ -12,7 +12,7 @@ export function NotificationList() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-600">
+        <p className="text-small text-ink-600">
           {unreadIds.length ? `${unreadIds.length} unread` : "You're all caught up."}
         </p>
         <Button variant="secondary" onClick={() => {
@@ -43,7 +43,7 @@ export function NotificationList() {
                     {n.unread && <Badge>New</Badge>}
                   </div>
                   <p className="text-ink-700">{n.body}</p>
-                  <p className="text-sm text-ink-600">{n.time}</p>
+                  <p className="text-small text-ink-600">{n.time}</p>
                 </div>
                 <Icon name="chevron" className="mt-2 size-4 shrink-0 self-center text-ink-600 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
               </Card>

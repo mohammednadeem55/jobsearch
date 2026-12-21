@@ -9,7 +9,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6">
       <Card className="space-y-4 transition-shadow duration-200 focus-within:shadow-[var(--shadow-md)]">
-        <h2 id={`${id}-title`} className="text-xl font-semibold">
+        <h2 id={`${id}-title`} className="text-h3">
           {title}
         </h2>
         {children}
@@ -76,10 +76,10 @@ function Form({ initial, status, setStatus }: { initial: Profile; status: string
 
       <Section id="resume" title="Current resume">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="resume-file" className="text-sm font-medium text-ink-900">
+          <label htmlFor="resume-file" className="text-small font-medium text-ink-900">
             Upload your resume (PDF or Word)
           </label>
-          <p id="resume-hint" className="text-sm text-ink-600">
+          <p id="resume-hint" className="text-small text-ink-600">
             Demo mode: only the file name is kept. The file never leaves your computer.
           </p>
           <input
@@ -92,10 +92,10 @@ function Form({ initial, status, setStatus }: { initial: Profile; status: string
               setProfile((p) => ({ ...p, resumeFile: name }));
               setStatus("");
             }}
-            className="block w-full text-sm text-ink-900 file:mr-3 file:min-h-11 file:rounded-[var(--radius-control)] file:border file:border-border-strong file:bg-white file:px-4 file:font-medium file:text-ink-900 hover:file:bg-brand-50"
+            className="block w-full text-small text-ink-900 file:mr-3 file:min-h-11 file:rounded-[var(--radius-control)] file:border file:border-border-strong file:bg-white file:px-4 file:font-medium file:text-ink-900 hover:file:bg-brand-50"
           />
           {profile.resumeFile && (
-            <p className="text-sm text-ink-900">
+            <p className="text-small text-ink-900">
               Current file: <span className="font-medium">{profile.resumeFile}</span>
             </p>
           )}
@@ -123,7 +123,7 @@ function Form({ initial, status, setStatus }: { initial: Profile; status: string
         >
           Reset demo data
         </Button>
-        <p className="text-sm font-medium text-success-700">
+        <p className="text-small font-medium text-success-700">
           {status}
         </p>
       </div>

@@ -2,16 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Button, Icon, Skeleton, toast } from "@/components/ui";
-import { applications, appliedJobsStore } from "@/data/applications";
+import { Button, buttonClasses, Icon, Skeleton, toast } from "@/components/ui";
+import { applications, applyToJob } from "@/data/applications";
 import { useAppliedJobs } from "@/data/hooks";
-
-const today = () =>
-  new Date().toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
 
 /** Mock "apply": marks the job as applied in this browser and confirms it. */
 export function ApplyButton({ jobId }: { jobId: string }) {
@@ -23,15 +16,15 @@ export function ApplyButton({ jobId }: { jobId: string }) {
 
   if (existing) {
     return (
-      <p className="text-ink-900">
-        You applied on {existing.applied}.{" "}
-        <Link
-          href={`/applications/${existing.id}`}
-          className="font-medium text-brand-700 underline underline-offset-4"
-        >
+      <div className="space-y-3">
+        <p className="flex items-center gap-2 text-small text-ink-700">
+          <Icon name="check" className="size-4 text-success-700" />
+          You applied on {existing.applied}.
+        </p>
+        <Link href={`/applications/${existing.id}`} className={buttonClasses({ variant: "secondary", className: "w-full" })}>
           View application
         </Link>
-      </p>
+      </div>
     );
   }
 
@@ -39,16 +32,14 @@ export function ApplyButton({ jobId }: { jobId: string }) {
     <div className="space-y-3">
       {!mine && !sending && (
         <Button
+          className="w-full"
           onClick={() => {
             // Simulate tailoring and sending the resume for a moment.
             // Focus moves to the result area so it isn't lost when the button goes.
             setSending(true);
             requestAnimationFrame(() => statusRef.current?.focus());
             setTimeout(() => {
-              appliedJobsStore.write([
-                ...appliedJobsStore.read(),
-                { jobId, applied: today() },
-              ]);
+              applyToJob(jobId);
               setSending(false);
               toast("Application sent with your tailored resume.");
               requestAnimationFrame(() => statusRef.current?.focus());
@@ -61,7 +52,7 @@ export function ApplyButton({ jobId }: { jobId: string }) {
       )}
       {sending && (
         <div className="space-y-2 rounded-[var(--radius-card)] border border-border bg-canvas p-4">
-          <p className="text-sm font-medium text-ink-700">
+          <p className="text-small font-medium text-ink-700">
             Tailoring your resume…
           </p>
           <Skeleton className="w-3/4" />
@@ -72,10 +63,8 @@ export function ApplyButton({ jobId }: { jobId: string }) {
       {/* The toast announces the result; this block is the lasting visual confirmation. */}
       <div ref={statusRef} tabIndex={-1} className="focus:outline-none">
         {mine && (
-          <p className="flex items-start gap-3 rounded-[var(--radius-card)] border border-success-700/40 bg-white px-4 py-3 text-ink-900 animate-enter">
-            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-success-700 text-white">
-              <Icon name="check" className="size-4" />
-            </span>
+          <p className="flex items-start gap-3 rounded-[var(--radius-control)] bg-success-50 px-3 py-3 text-small text-ink-900 ring-1 ring-inset ring-success-700/15 animate-enter">
+            <Icon name="check" className="mt-0.5 size-4 shrink-0 text-success-700" />
             <span>
               Applied on {mine.applied} with your tailored resume. We&apos;ll
               let you know when the company replies.{" "}

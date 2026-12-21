@@ -144,3 +144,20 @@ export function userApplications(extra: { jobId: string; applied: string }[]): A
 export function applicationHref(app: Application) {
   return app.id.startsWith("user-") ? `/jobs/${app.jobId}` : `/applications/${app.id}`;
 }
+
+/** How an application's status is shown: a pill tone plus text (never colour alone). */
+export function stagePills(app: Application): { tone: "brand" | "neutral" | "warning"; label: string }[] {
+  const pills: { tone: "brand" | "neutral" | "warning"; label: string }[] = [
+    app.stage === "interview" ? { tone: "brand", label: "Interview scheduled" } : { tone: "neutral", label: "Pending" },
+  ];
+  if (app.needsPrep) pills.push({ tone: "warning", label: "Needs prep" });
+  return pills;
+}
+
+/** Mock "apply": records the job as applied in this browser. Returns false if already applied. */
+export function applyToJob(jobId: string) {
+  if (applications.some((a) => a.jobId === jobId) || appliedJobsStore.read().some((a) => a.jobId === jobId)) return false;
+  const applied = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  appliedJobsStore.write([...appliedJobsStore.read(), { jobId, applied }]);
+  return true;
+}

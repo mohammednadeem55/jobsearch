@@ -17,7 +17,7 @@ function Stat({ id, label, hint, value }: { id: StatusId; label: string; hint: s
     >
       <span className="flex items-center justify-between">
         {/* The animated number is decorative; screen readers get the real value. */}
-        <span aria-hidden="true" className="text-2xl font-semibold tabular-nums text-brand-700">
+        <span aria-hidden="true" className="text-h2 tabular-nums text-brand-700">
           {shown}
         </span>
         <span className="sr-only">{value}</span>
@@ -25,7 +25,7 @@ function Stat({ id, label, hint, value }: { id: StatusId; label: string; hint: s
           <Icon name={icons[id]} className="size-4" />
         </span>
       </span>
-      <span className="text-sm font-semibold text-navy-900">{label}</span>
+      <span className="text-small font-semibold text-ink-900">{label}</span>
       <span className="text-xs text-ink-600">{hint}</span>
     </Link>
   );

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Applications" };
 
 export default function ApplicationsPage() {
   return (
-    <AppPage title="Applications" description="Every job you've applied to, and what happens next.">
+    <AppPage eyebrow="Workspace" icon="inbox" title="Applications" description="Every job you've applied to, and what happens next.">
       <Suspense>
         <ApplicationList />
       </Suspense>

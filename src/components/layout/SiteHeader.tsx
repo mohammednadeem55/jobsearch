@@ -13,7 +13,7 @@ export function SiteHeader() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium text-ink-700 transition-colors hover:bg-brand-50 hover:text-navy-900"
+                  className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-3 text-small font-medium text-ink-700 transition-colors hover:bg-brand-50 hover:text-ink-900"
                 >
                   {item.label}
                 </Link>

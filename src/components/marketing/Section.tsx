@@ -24,10 +24,10 @@ export function Section({
     >
       <Container className="space-y-8">
         <div className="max-w-2xl space-y-3">
-          <h2 id={`${id}-heading`} className="text-3xl font-semibold tracking-tight">
+          <h2 id={`${id}-heading`} className="text-h1">
             {title}
           </h2>
-          {intro && <p className="text-lg text-ink-600">{intro}</p>}
+          {intro && <p className="text-lead text-ink-600">{intro}</p>}
         </div>
         {children}
       </Container>

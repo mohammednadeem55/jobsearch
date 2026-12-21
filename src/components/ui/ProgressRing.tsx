@@ -14,20 +14,20 @@ export function ProgressRing({ value, label, size = 64 }: { value: number; label
       style={{ width: size, height: size }}
     >
       <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="3.5" className="stroke-brand-100" />
+        <circle cx="18" cy="18" r={r} fill="none" strokeWidth="3" className="stroke-border" />
         <circle
           cx="18"
           cy="18"
           r={r}
           fill="none"
-          strokeWidth="3.5"
+          strokeWidth="3"
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct / 100)}
           className="stroke-brand-700 transition-[stroke-dashoffset] duration-500 ease-[var(--ease-out)]"
         />
       </svg>
-      <span className="text-sm font-semibold tabular-nums text-navy-900">{pct}%</span>
+      <span className="text-small font-semibold tabular-nums text-ink-900">{pct}%</span>
     </div>
   );
 }

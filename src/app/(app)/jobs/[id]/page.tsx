@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppPage } from "@/components/app";
+import { CompanyMark } from "@/components/applications/ApplicationList";
 import { ApplyButton } from "@/components/jobs/ApplyButton";
-import { Badge, ButtonLink, Card } from "@/components/ui";
+import { Badge, ButtonLink, Card, Icon, type IconName } from "@/components/ui";
 import { getJob, jobs } from "@/data/jobs";
 
 // Every id is prerendered by generateStaticParams, so blocking on params is fine.
@@ -18,76 +18,100 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Pro
   return { title: job ? `${job.title} at ${job.company}` : "Job" };
 }
 
+function Fact({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-control)] bg-canvas text-ink-600 ring-1 ring-border">
+        <Icon name={icon} className="size-4" />
+      </span>
+      <div>
+        <dt className="text-xs text-ink-600">{label}</dt>
+        <dd className="text-small font-semibold text-ink-900">{value}</dd>
+      </div>
+    </div>
+  );
+}
+
 export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const job = getJob((await params).id);
   if (!job) notFound();
   const prompt = `Prep me for the ${job.title} interview at ${job.company}`;
 
   return (
-    <AppPage title={job.title} description={`${job.company} · ${job.location} · Posted ${job.posted}`}>
-      <p>
-        <Link href="/jobs" className="text-sm font-medium text-brand-700 underline underline-offset-4">
-          ← All jobs
-        </Link>
-      </p>
-
-      <Card className="space-y-5">
-        <div className="flex flex-wrap gap-2">
-          <Badge tone="neutral">{job.domain}</Badge>
-          <Badge tone="neutral">{job.experience}</Badge>
-        </div>
-        <dl className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <dt className="text-sm text-ink-600">Salary</dt>
-            <dd className="font-semibold">{job.salary}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-ink-600">Location</dt>
-            <dd className="font-semibold">{job.location}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-ink-600">Experience</dt>
-            <dd className="font-semibold">{job.experience}</dd>
-          </div>
+    <AppPage
+      back={{ href: "/jobs", label: "All jobs" }}
+      eyebrow={job.domain}
+      icon="briefcase"
+      title={job.title}
+      description={`${job.company} · ${job.location} · Posted ${job.posted}`}
+      actions={
+        <ButtonLink href={`/home?prompt=${encodeURIComponent(prompt)}`} variant="secondary">
+          <Icon name="target" className="size-4" />
+          Prepare with the assistant
+        </ButtonLink>
+      }
+    >
+      <Card className="p-5">
+        <dl className="grid gap-5 sm:grid-cols-4">
+          <Fact icon="chart" label="Salary" value={job.salary} />
+          <Fact icon="home" label="Location" value={job.location} />
+          <Fact icon="clock" label="Experience" value={job.experience} />
+          <Fact icon="calendar" label="Posted" value={job.posted} />
         </dl>
-        <div className="flex flex-wrap items-start gap-3">
-          <ButtonLink href={`/home?prompt=${encodeURIComponent(prompt)}`} variant="secondary">
-            Prepare with the assistant
-          </ButtonLink>
-        </div>
-        <ApplyButton jobId={job.id} />
       </Card>
 
-      <section aria-labelledby="about" className="space-y-2">
-        <h2 id="about" className="text-xl font-semibold">
-          About {job.company}
-        </h2>
-        <p className="text-ink-700">{job.about}</p>
-      </section>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="space-y-8">
+          <section aria-labelledby="about" className="space-y-2">
+            <h2 id="about" className="text-h3">
+              About {job.company}
+            </h2>
+            <p>{job.about}</p>
+          </section>
 
-      <section aria-labelledby="responsibilities" className="space-y-2">
-        <h2 id="responsibilities" className="text-xl font-semibold">
-          What you&apos;ll do
-        </h2>
-        <ul className="list-disc space-y-1 pl-5 text-ink-700">
-          {job.responsibilities.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ul>
-      </section>
+          <section aria-labelledby="responsibilities" className="space-y-3">
+            <h2 id="responsibilities" className="text-h3">
+              What you&apos;ll do
+            </h2>
+            <ul className="space-y-2">
+              {job.responsibilities.map((r) => (
+                <li key={r} className="flex gap-3">
+                  <Icon name="check" className="mt-1 size-4 shrink-0 text-brand-700" />
+                  {r}
+                </li>
+              ))}
+            </ul>
+          </section>
 
-      <section aria-labelledby="skills" className="space-y-2">
-        <h2 id="skills" className="text-xl font-semibold">
-          Skills they want
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {job.skills.map((s) => (
-            <li key={s}>
-              <Badge>{s}</Badge>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <section aria-labelledby="skills" className="space-y-3">
+            <h2 id="skills" className="text-h3">
+              Skills they want
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {job.skills.map((s) => (
+                <li key={s}>
+                  <Badge>{s}</Badge>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <aside aria-labelledby="apply-heading" className="lg:sticky lg:top-6 lg:self-start">
+          <Card className="space-y-4 p-5">
+            <div className="flex items-center gap-3">
+              <CompanyMark name={job.company} />
+              <div>
+                <h2 id="apply-heading" className="text-body font-semibold text-ink-900">
+                  {job.company}
+                </h2>
+                <p className="text-small text-ink-600">{job.location}</p>
+              </div>
+            </div>
+            <ApplyButton jobId={job.id} />
+          </Card>
+        </aside>
+      </div>
     </AppPage>
   );
 }

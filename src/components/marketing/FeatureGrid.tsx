@@ -11,7 +11,7 @@ export function FeatureGrid({ features }: { features: Feature[] }) {
             <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100 transition-colors duration-200 group-hover:bg-brand-700 group-hover:text-white">
               <Icon name={f.icon} />
             </span>
-            <h3 className="text-lg font-semibold">{f.title}</h3>
+            <h3 className="text-h3">{f.title}</h3>
             <p className="text-ink-600">{f.body}</p>
           </Card>
         </li>

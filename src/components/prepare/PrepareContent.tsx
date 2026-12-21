@@ -29,7 +29,7 @@ function MockInterviews() {
         </ButtonLink>
       </div>
       <section aria-labelledby="past" className="space-y-3">
-        <h2 id="past" className="text-xl font-semibold">
+        <h2 id="past" className="text-h3">
           Past sessions
         </h2>
         <ul className="space-y-3">
@@ -39,17 +39,17 @@ function MockInterviews() {
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge>{s.round}</Badge>
-                    <span className="text-sm text-ink-600">{s.date}</span>
+                    <span className="text-small text-ink-600">{s.date}</span>
                   </div>
                   <h3 className="font-semibold">{s.role}</h3>
-                  <p className="text-sm text-ink-700">{s.note}</p>
+                  <p className="text-small text-ink-700">{s.note}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-semibold text-brand-700">
+                  <p className="text-h2 text-brand-700">
                     {s.score.toFixed(1)}
-                    <span className="text-base text-ink-600">/5</span>
+                    <span className="text-body text-ink-600">/5</span>
                   </p>
-                  <Link href={`/home?chat=${s.chat}`} className={`text-sm ${linkClass}`}>
+                  <Link href={`/home?chat=${s.chat}`} className={`text-small ${linkClass}`}>
                     Review session<span className="sr-only">: {s.role}</span>
                   </Link>
                 </div>
@@ -69,7 +69,7 @@ function DomainKnowledge() {
         const id = `dk-${d.domain.toLowerCase().replace(/[^a-z]+/g, "-")}`;
         return (
           <section key={d.domain} aria-labelledby={id} className="space-y-3">
-            <h2 id={id} className="text-xl font-semibold">
+            <h2 id={id} className="text-h3">
               {d.domain}
             </h2>
             <ul className="grid gap-4 md:grid-cols-3">
@@ -77,7 +77,7 @@ function DomainKnowledge() {
                 <li key={t.title}>
                   <Card className="h-full space-y-2 p-4">
                     <h3 className="font-semibold">{t.title}</h3>
-                    <ul className="list-disc space-y-1 pl-5 text-sm text-ink-700">
+                    <ul className="list-disc space-y-1 pl-5 text-small text-ink-700">
                       {t.points.map((p) => (
                         <li key={p}>{p}</li>
                       ))}
@@ -102,7 +102,7 @@ function Communication() {
       {communicationGuides.map((g) => (
         <section key={g.id} aria-labelledby={g.id}>
           <Card className="space-y-3">
-            <h2 id={g.id} className="text-xl font-semibold">
+            <h2 id={g.id} className="text-h3">
               {g.title}
             </h2>
             <ol className="list-decimal space-y-1 pl-5 text-ink-700">
@@ -111,14 +111,14 @@ function Communication() {
               ))}
             </ol>
             <figure className="rounded-[var(--radius-control)] border-l-4 border-brand-700 bg-brand-50 px-4 py-3">
-              <figcaption className="text-sm font-semibold text-ink-900">Example answer</figcaption>
+              <figcaption className="text-small font-semibold text-ink-900">Example answer</figcaption>
               <blockquote className="mt-1 text-ink-900">{g.example}</blockquote>
             </figure>
           </Card>
         </section>
       ))}
       <section aria-labelledby="mistakes" className="space-y-3">
-        <h2 id="mistakes" className="text-xl font-semibold">
+        <h2 id="mistakes" className="text-h3">
           Common mistakes
         </h2>
         <ul className="list-disc space-y-1 pl-5 text-ink-700">
@@ -143,7 +143,7 @@ function PrepPacks() {
           <li key={app.id} id={job.id} className="scroll-mt-6">
             <Card className="space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h2 className="text-xl font-semibold">
+                <h2 className="text-h3">
                   {job.title} at {job.company}
                 </h2>
                 {app.needsPrep && <Badge>Needs prep</Badge>}
@@ -151,7 +151,7 @@ function PrepPacks() {
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
                   <h3 className="mb-1 font-semibold">Likely questions</h3>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-ink-700">
+                  <ul className="list-disc space-y-1 pl-5 text-small text-ink-700">
                     {kit.questions.map((q) => (
                       <li key={q}>{q}</li>
                     ))}
@@ -159,7 +159,7 @@ function PrepPacks() {
                 </div>
                 <div>
                   <h3 className="mb-1 font-semibold">Topics to brush up</h3>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-ink-700">
+                  <ul className="list-disc space-y-1 pl-5 text-small text-ink-700">
                     {kit.topics.map((t) => (
                       <li key={t}>{t}</li>
                     ))}
@@ -167,7 +167,7 @@ function PrepPacks() {
                 </div>
                 <div>
                   <h3 className="mb-1 font-semibold">Company notes</h3>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-ink-700">
+                  <ul className="list-disc space-y-1 pl-5 text-small text-ink-700">
                     {(companyNotes[job.id] ?? []).map((n) => (
                       <li key={n}>{n}</li>
                     ))}
@@ -200,7 +200,7 @@ function SkillGaps() {
           <li key={g.jobId}>
             <Card className="space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h2 className="text-xl font-semibold">
+                <h2 className="text-h3">
                   <Link href={`/jobs/${job.id}`} className="text-ink-900 underline underline-offset-4 hover:text-brand-700">
                     {job.title} at {job.company}
                   </Link>
@@ -212,7 +212,7 @@ function SkillGaps() {
                   <h3 className="mb-2 font-semibold">You have</h3>
                   <ul className="flex flex-wrap gap-2">
                     {g.have.map((s) => (
-                      <li key={s} className="rounded-full border border-success-700 bg-white px-3 py-1 text-sm text-ink-900">
+                      <li key={s} className="rounded-full border border-success-700 bg-white px-3 py-1 text-small text-ink-900">
                         <span aria-hidden="true" className="text-success-700">✓ </span>
                         {s}
                       </li>
@@ -223,7 +223,7 @@ function SkillGaps() {
                   <h3 className="mb-2 font-semibold">Missing</h3>
                   <ul className="flex flex-wrap gap-2">
                     {g.missing.map((s) => (
-                      <li key={s} className="rounded-full border border-dashed border-border-strong bg-white px-3 py-1 text-sm text-ink-900">
+                      <li key={s} className="rounded-full border border-dashed border-border-strong bg-white px-3 py-1 text-small text-ink-900">
                         {s}
                       </li>
                     ))}
@@ -232,7 +232,7 @@ function SkillGaps() {
               </div>
               <div>
                 <h3 className="mb-1 font-semibold">Your plan</h3>
-                <ol className="list-decimal space-y-1 pl-5 text-sm text-ink-700">
+                <ol className="list-decimal space-y-1 pl-5 text-small text-ink-700">
                   {g.plan.map((p) => (
                     <li key={p}>{p}</li>
                   ))}

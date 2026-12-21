@@ -37,17 +37,17 @@ export function SiteFooter() {
       <Container className="grid gap-10 py-12 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <Logo />
-          <p className="max-w-xs text-sm text-ink-600">{site.tagline}</p>
+          <p className="max-w-xs text-small text-ink-600">{site.tagline}</p>
         </div>
         {columns.map((col) => (
           <nav key={col.heading} aria-label={col.heading}>
-            <h2 className="mb-3 text-sm font-semibold text-ink-900">{col.heading}</h2>
+            <h2 className="mb-3 text-small font-semibold text-ink-900">{col.heading}</h2>
             <ul className="space-y-1">
               {col.links.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="inline-flex min-h-8 items-center text-sm text-ink-600 hover:text-brand-700 hover:underline"
+                    className="inline-flex min-h-8 items-center text-small text-ink-600 hover:text-brand-700 hover:underline"
                   >
                     {link.label}
                   </Link>
@@ -58,7 +58,7 @@ export function SiteFooter() {
         ))}
       </Container>
       <div className="border-t border-border">
-        <Container className="py-5 text-sm text-ink-600">
+        <Container className="py-5 text-small text-ink-600">
           © {site.copyrightYear} {site.name}. Interview prep for IT roles in India.
         </Container>
       </div>

@@ -2,23 +2,29 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Badge, Card } from "@/components/ui";
-import { cn } from "@/lib/cn";
-import {
-  applicationHref,
-  isStatus,
-  jobFor,
-  matchesStatus,
-  statuses,
-  type Application,
-} from "@/data/applications";
+import { EmptyState, Icon, StatusPill, UnderlineTabs } from "@/components/ui";
+import { applicationHref, isStatus, jobFor, matchesStatus, stagePills, statuses, type Application } from "@/data/applications";
 import { useAllApplications } from "@/data/hooks";
 
 export function stageLabel(app: Application) {
   return app.stage === "interview" ? "Interview scheduled" : "Pending";
 }
 
-/** Filter tabs plus the list of applications for the chosen status. */
+/** Two-letter company mark, a stand-in for a logo. */
+export function CompanyMark({ name }: { name: string }) {
+  const letters = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("");
+  return (
+    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-control)] bg-canvas text-small font-bold text-ink-700 ring-1 ring-border">
+      {letters}
+    </span>
+  );
+}
+
+/** Underline tabs plus list rows for the chosen status. */
 export function ApplicationList() {
   const raw = useSearchParams().get("status");
   const status = isStatus(raw) ? raw : "applied";
@@ -28,64 +34,54 @@ export function ApplicationList() {
 
   return (
     <div className="space-y-6">
-      <nav aria-label="Filter applications">
-        <ul className="flex flex-wrap gap-2">
-          {statuses.map((s) => {
-            const current = s.id === status;
-            return (
-              <li key={s.id}>
-                <Link
-                  href={`/applications?status=${s.id}`}
-                  aria-current={current ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium",
-                    current
-                      ? "border-brand-700 bg-brand-700 text-white"
-                      : "border-border-strong bg-white text-ink-900 hover:bg-brand-50",
-                  )}
-                >
-                  {s.label}
-                  <span className={cn("rounded-full px-2 text-xs", current ? "bg-white/20" : "bg-surface-muted")}>
-                    {all.filter((a) => matchesStatus(a, s.id)).length}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <UnderlineTabs
+        label="Filter applications"
+        current={status}
+        items={statuses.map((s) => ({
+          id: s.id,
+          label: s.label,
+          count: all.filter((a) => matchesStatus(a, s.id)).length,
+          href: `/applications?status=${s.id}`,
+        }))}
+      />
 
-      <h2 className="text-lg font-semibold">
+      <h2 className="sr-only">
         {label}: {shown.length} {shown.length === 1 ? "application" : "applications"}
       </h2>
 
       {shown.length === 0 ? (
-        <p className="text-ink-600">Nothing here yet.</p>
+        <EmptyState icon="inbox" title="Nothing here yet">
+          Applications you send from a job page will show up here.
+        </EmptyState>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-card)] border border-border bg-white">
           {shown.map((app) => {
             const job = jobFor(app);
             return (
-              <li key={app.id}>
-                <Card interactive className="relative space-y-2 p-4 focus-within:ring-2 focus-within:ring-brand-700">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="font-semibold">
-                      <Link href={applicationHref(app)} className="text-brand-700 underline underline-offset-4 after:absolute after:inset-0 focus:outline-none">
-                        {job.title} at {job.company}
+              <li key={app.id} className="group relative flex items-start gap-4 px-4 py-4 transition-colors hover:bg-canvas sm:items-center sm:px-5">
+                <CompanyMark name={job.company} />
+                <div className="min-w-0 flex-1 space-y-1 sm:grid sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] sm:items-center sm:gap-6 sm:space-y-0">
+                  <div className="min-w-0">
+                    <h3 className="text-body font-semibold text-ink-900">
+                      {/* The link covers the whole row so the row is one click target. */}
+                      <Link href={applicationHref(app)} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-brand-700">
+                        {job.title}
                       </Link>
                     </h3>
-                    <div className="flex flex-wrap gap-2">
-                      <Badge tone={app.stage === "interview" ? "brand" : "neutral"}>{stageLabel(app)}</Badge>
-                      {app.needsPrep && <Badge>Needs prep</Badge>}
-                    </div>
+                    <p className="text-small text-ink-600">
+                      {job.company} · {job.location} · Applied {app.applied}
+                    </p>
+                    <p className="mt-1 line-clamp-1 text-small text-ink-700">{app.nextStep}</p>
                   </div>
-                  <p className="text-sm text-ink-600">
-                    Applied {app.applied} · {job.location}
-                  </p>
-                  <p className="text-sm text-ink-900">
-                    <span className="font-medium">Next step:</span> {app.nextStep}
-                  </p>
-                </Card>
+                  <div className="flex flex-wrap gap-1.5 sm:justify-end">
+                    {stagePills(app).map((p) => (
+                      <StatusPill key={p.label} tone={p.tone}>
+                        {p.label}
+                      </StatusPill>
+                    ))}
+                  </div>
+                </div>
+                <Icon name="chevron" className="mt-3 size-4 shrink-0 text-ink-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink-700 sm:mt-0" />
               </li>
             );
           })}

@@ -14,14 +14,14 @@ export function ProfileCompletion({ showLink = true }: { showLink?: boolean }) {
     <div className="space-y-3">
       <div className="flex items-center gap-4">
         <ProgressRing value={pct} label="Profile completion" />
-        <p className="text-sm text-ink-700">
-          <span className="font-semibold text-navy-900">
+        <p className="text-small text-ink-700">
+          <span className="font-semibold text-ink-900">
             {done} of {tasks.length} done.
           </span>{" "}
           {done === tasks.length ? "Your profile is complete." : "A fuller profile means better matches and resumes."}
         </p>
       </div>
-      <ul className="space-y-0.5 text-sm">
+      <ul className="space-y-0.5 text-small">
         {tasks.map((t) => (
           <li key={t.id}>
             <Link
@@ -47,7 +47,7 @@ export function ProfileCompletion({ showLink = true }: { showLink?: boolean }) {
         ))}
       </ul>
       {showLink && (
-        <Link href="/profile" className="inline-flex min-h-8 items-center text-sm font-medium text-brand-700 underline underline-offset-4">
+        <Link href="/profile" className="inline-flex min-h-8 items-center text-small font-medium text-brand-700 underline underline-offset-4">
           Complete your profile
         </Link>
       )}

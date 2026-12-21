@@ -3,71 +3,132 @@
 /*
  * Design tokens
  * -------------
- * One place for colour, radius, spacing rhythm and focus styles.
- * Every text/background pair below has been checked against WCAG 2.2 AA
- * (4.5:1 for body text, 3:1 for large text and UI boundaries).
+ * Calm, precise B2B look: white surfaces, grey hairlines, blue used sparingly
+ * (primary actions, links, focus, active state, progress), and a small
+ * muted semantic palette used only for meaning (always paired with text or
+ * an icon). Contrast, checked against WCAG 2.2 AA:
  *
- *   ink-900 on white   #0f172a  17.8:1
- *   ink-600 on white   #475569   7.6:1
- *   brand-700 on white #1d4ed8   6.7:1  (links, primary buttons)
- *   white on brand-700           6.7:1
- *   border-strong      #64748b   4.8:1  (input borders, 1.4.11)
- *   navy-900 on canvas #0b1b3f  16.1:1 (headings on the app background)
- *   ink-600 on canvas  #475569   7.1:1
- *   brand-700 on canvas          6.2:1
+ *   ink-900 #0f172a on white  17.9:1   headings
+ *   ink-700 #334155 on white  10.4:1   body text
+ *   ink-600 #5b6b82 on white   5.4:1   muted text (5.0:1 on subtle #f3f5f8)
+ *   brand-700 #2563eb on white 5.2:1   links, primary buttons, focus ring (white on it 5.2:1)
+ *   success-700 on success-50  6.8:1   warning-700 on warning-50 6.7:1
+ *   danger-700 on danger-50    5.9:1   accent-700 on accent-50   6.0:1
+ *   border-strong #7b879a      3.5:1   input borders (1.4.11)
  *
- * Surfaces: the app sits on a faint blue "canvas" with white cards on top.
- * Borders are 1px hairlines with a blue tint; decorative only, so the
- * card content (not the border) carries meaning.
+ * Spacing follows a strict 4/8 px grid (Tailwind's 4 px unit).
  */
 @theme {
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e40af;
-  --color-brand-900: #1e3a8a;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-navy-900: #0b1b3f;
+  /* Type scale: size / line height / tracking / weight. */
+  --text-display: 2.75rem;
+  --text-display--line-height: 3.25rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 600;
+  --text-h1: 2rem;
+  --text-h1--line-height: 2.5rem;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 600;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.75rem;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 600;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.75rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0.04em;
+  --text-caption--font-weight: 500;
+
+  --color-brand-50: #eff4ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-200: #bcd0fb;
+  --color-brand-600: #3b82f6;
+  --color-brand-700: #2563eb;
+  --color-brand-800: #1d4ed8;
+  --color-brand-900: #1e40af;
+
+  --color-navy-900: #0f172a;
   --color-navy-800: #13285a;
 
   --color-ink-900: #0f172a;
   --color-ink-700: #334155;
-  --color-ink-600: #475569;
+  --color-ink-600: #5b6b82;
+  --color-ink-500: #64748b;
+  --color-ink-400: #8a96a8;
 
   --color-surface: #ffffff;
-  --color-surface-muted: #f5f8ff;
-  --color-canvas: #f5f8ff;
-  --color-border: #e1e8f5;
-  --color-border-strong: #64748b;
+  --color-surface-muted: #fafbfc;
+  --color-canvas: #fafbfc;
+  /* Hover and selected fills, and the user's chat bubble. */
+  --color-subtle: #f3f5f8;
+  --color-border: #e8ecf2;
+  --color-border-mid: #d5dce8;
+  --color-border-strong: #7b879a;
 
-  --color-success-700: #15803d;
+  --color-success-50: #ecfdf3;
+  --color-success-500: #16a34a;
+  --color-success-700: #166534;
+  --color-warning-50: #fff7e6;
+  --color-warning-500: #d97706;
+  --color-warning-700: #92400e;
+  --color-danger-50: #fef2f2;
+  --color-danger-500: #dc2626;
   --color-danger-700: #b91c1c;
+  --color-accent-50: #f3f0ff;
+  --color-accent-500: #7c5cf0;
+  --color-accent-700: #5b3fd6;
 
-  --radius-card: 0.875rem;
-  --radius-control: 0.625rem;
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
 
-  /* Two-layer elevation: a tight contact shadow plus a soft blue-tinted spread. */
-  --shadow-xs: 0 1px 2px rgb(11 27 63 / 0.05);
-  --shadow-sm: 0 1px 2px rgb(11 27 63 / 0.04), 0 2px 8px -2px rgb(29 78 216 / 0.08);
-  --shadow-md: 0 1px 3px rgb(11 27 63 / 0.06), 0 8px 24px -6px rgb(29 78 216 / 0.16);
-  --shadow-lg: 0 2px 6px rgb(11 27 63 / 0.06), 0 20px 48px -12px rgb(29 78 216 / 0.24);
+  /* Quiet, neutral elevation. Cards rely on hairline borders; shadows are for floating things. */
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
+  --shadow-md: 0 2px 4px -2px rgb(16 24 40 / 0.05), 0 6px 16px -4px rgb(16 24 40 / 0.1);
+  --shadow-lg: 0 4px 8px -4px rgb(16 24 40 / 0.06), 0 16px 40px -8px rgb(16 24 40 / 0.18);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-enter: enter 220ms var(--ease-out) both;
-  --animate-fade: fade 200ms var(--ease-out) both;
-  --animate-slide-in-left: slide-in-left 220ms var(--ease-out) both;
-  --animate-slide-in-right: slide-in-right 220ms var(--ease-out) both;
-  --animate-toast: toast-in 220ms var(--ease-out) both;
+  --animate-enter: enter 200ms var(--ease-out) both;
+  --animate-fade: fade 180ms var(--ease-out) both;
+  --animate-slide-in-left: slide-in-left 200ms var(--ease-out) both;
+  --animate-slide-in-right: slide-in-right 200ms var(--ease-out) both;
+  --animate-toast: toast-in 200ms var(--ease-out) both;
+  --animate-pop: pop 160ms var(--ease-out) both;
   --animate-dot: dot 1.2s ease-in-out infinite;
   --animate-shimmer: shimmer 1.4s linear infinite;
-
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --animate-pulse-ring: pulse-ring 1.4s ease-out infinite;
 }
 
+/* Section labels: small, medium weight, uppercase. */
+@utility caption {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-ink-600);
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(185 28 28 / 0.35); }
+  100% { box-shadow: 0 0 0 10px rgb(185 28 28 / 0); }
+}
 @keyframes enter {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
@@ -110,23 +171,33 @@
 
   body {
     background: var(--color-surface);
-    color: var(--color-ink-900);
+    color: var(--color-ink-700);
     font-family: var(--font-sans);
-    line-height: 1.6;
-    font-feature-settings: "cv11", "ss01";
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
   }
 
-  h1, h2, h3 {
-    color: var(--color-navy-900);
+  h1, h2, h3, h4 {
+    color: var(--color-ink-900);
     text-wrap: balance;
   }
 
-  h1 {
-    letter-spacing: -0.025em;
+  /* Numbers line up in stats and tables. */
+  .tabular-nums, table {
+    font-variant-numeric: tabular-nums;
   }
 
-  h2 {
-    letter-spacing: -0.015em;
+  /* No browser-default disclosure triangles; summaries draw their own chevron. */
+  summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  kbd {
+    font-family: var(--font-sans);
   }
 
   /* A single, highly visible focus indicator for everything (2.4.7, 2.4.13). */
@@ -154,7 +225,7 @@
 
 /* Shimmer placeholder for simulated loading. */
 .skeleton {
-  background: linear-gradient(90deg, #e8eefb 25%, #f4f7fe 37%, #e8eefb 63%);
+  background: linear-gradient(90deg, #eef1f5 25%, #f7f8fa 37%, #eef1f5 63%);
   background-size: 400% 100%;
   animation: var(--animate-shimmer);
   border-radius: 6px;

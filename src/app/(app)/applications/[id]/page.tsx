@@ -26,7 +26,7 @@ export default async function ApplicationPage({ params }: PageProps<"/applicatio
   return (
     <AppPage title={`${job.title} at ${job.company}`} description={`${job.location} · ${job.salary} · Applied ${app.applied}`}>
       <p>
-        <Link href="/applications" className="text-sm font-medium text-brand-700 underline underline-offset-4">
+        <Link href="/applications" className="text-small font-medium text-brand-700 underline underline-offset-4">
           ← All applications
         </Link>
       </p>
@@ -53,16 +53,16 @@ export default async function ApplicationPage({ params }: PageProps<"/applicatio
       </Card>
 
       <section aria-labelledby="timeline" className="space-y-4">
-        <h2 id="timeline" className="text-xl font-semibold">
+        <h2 id="timeline" className="text-h3">
           Timeline
         </h2>
         <ol className="space-y-0 border-l-2 border-brand-200 pl-6">
           {app.timeline.map((step, i) => (
             <li key={i} className="relative pb-6 last:pb-0">
               <span aria-hidden="true" className="absolute -left-[33px] top-1 size-4 rounded-full border-2 border-white bg-brand-700" />
-              <p className="text-sm text-ink-600">{step.date}</p>
+              <p className="text-small text-ink-600">{step.date}</p>
               <p className="font-medium">{step.label}</p>
-              {step.detail && <p className="text-sm text-ink-700">{step.detail}</p>}
+              {step.detail && <p className="text-small text-ink-700">{step.detail}</p>}
             </li>
           ))}
         </ol>
