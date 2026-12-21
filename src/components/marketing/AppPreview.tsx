@@ -1,50 +1,59 @@
 import { Icon } from "@/components/ui";
 
 /**
- * A small, static picture of the app (chat plus a dashboard stat) for the
- * landing hero. Decorative: the hero text already says what the product does.
+ * A small, static picture of the app (chat plus dashboard) for the landing
+ * hero. Decorative: the hero text already says what the product does.
  */
 export function AppPreview() {
   return (
-    <div aria-hidden="true" className="relative">
-      <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-tr from-brand-200/60 via-brand-50/0 to-brand-100/70 blur-2xl" />
-      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-[var(--shadow-lg)] motion-safe:animate-enter">
-        <div className="flex items-center gap-2 border-b border-border bg-canvas px-4 py-2.5">
-          <span className="size-2.5 rounded-full bg-[#f87171]" />
-          <span className="size-2.5 rounded-full bg-[#fbbf24]" />
-          <span className="size-2.5 rounded-full bg-[#34d399]" />
-          <span className="ml-3 rounded-md bg-white px-2.5 py-0.5 text-xs text-ink-600 ring-1 ring-border">jobsearch.app/home</span>
-        </div>
-        <div className="grid grid-cols-[1fr_9.5rem]">
-          <div className="space-y-3 p-4 text-small">
-            <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-md bg-brand-700 px-3.5 py-2.5 text-white">
-              I have a Frontend Engineer interview at Acme Fintech on Tuesday.
-            </div>
-            <div className="flex gap-2">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-600 to-navy-800 text-[10px] font-semibold text-white">
-                J
-              </span>
-              <div className="rounded-2xl rounded-tl-md border border-border bg-white px-3.5 py-2.5 text-ink-900 shadow-[var(--shadow-xs)]">
-                They focus on React performance and accessibility. Start a 4-question mock round?
+    <div aria-hidden="true" className="overflow-hidden rounded-xl border border-border bg-white shadow-[var(--shadow-lg)] motion-safe:animate-enter">
+      <div className="flex items-center gap-1.5 border-b border-border px-4 py-3">
+        <span className="size-2.5 rounded-full bg-border-mid" />
+        <span className="size-2.5 rounded-full bg-border-mid" />
+        <span className="size-2.5 rounded-full bg-border-mid" />
+        <span className="ml-3 text-xs text-ink-500">jobsearch.app/home</span>
+      </div>
+      <div className="grid sm:grid-cols-[1fr_10rem]">
+        <div className="space-y-3 p-4 text-small">
+          <div className="ml-auto max-w-[85%] rounded-xl bg-subtle px-3.5 py-2.5 text-ink-900">
+            I have a Frontend Engineer interview at Acme Fintech on Tuesday.
+          </div>
+          <div className="flex gap-2.5">
+            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-brand-700 text-white">
+              <Icon name="sparkle" className="size-3.5" />
+            </span>
+            <div className="space-y-2.5 pt-1 text-ink-900">
+              <p>They focus on React performance and accessibility. Want a 4-question mock round?</p>
+              <div className="flex flex-wrap gap-1.5">
+                <span className="rounded-full border border-border-mid px-2.5 py-1 text-xs font-medium text-ink-900">Start mock interview</span>
+                <span className="rounded-full border border-border-mid px-2.5 py-1 text-xs font-medium text-ink-900">Prep pack</span>
               </div>
             </div>
-            <div className="flex gap-2 pl-9">
-              <span className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800">Start mock interview</span>
-              <span className="rounded-full border border-border bg-white px-3 py-1 text-xs text-ink-700">Prep pack</span>
+          </div>
+          <div className="rounded-lg border border-border p-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-ink-900">Question 2 of 4</span>
+              <span className="text-ink-500">Score 4/5</span>
+            </div>
+            <div className="mt-2 h-1.5 rounded-full bg-subtle">
+              <div className="h-full w-1/2 rounded-full bg-brand-700" />
             </div>
           </div>
-          <div className="space-y-2 border-l border-border bg-canvas p-3">
-            <p className="caption">Dashboard</p>
-            <div className="rounded-xl border border-border bg-white p-2.5 shadow-[var(--shadow-xs)]">
-              <p className="text-h3 text-brand-700">6</p>
-              <p className="text-xs font-medium text-ink-900">Applied</p>
-            </div>
-            <div className="rounded-xl border border-border bg-white p-2.5 shadow-[var(--shadow-xs)]">
-              <p className="flex items-center gap-1 text-xs font-medium text-ink-900">
-                <Icon name="calendar" className="size-3.5 text-brand-700" /> Interview
-              </p>
-              <p className="text-xs text-ink-600">Tue, 11:00 AM</p>
-            </div>
+        </div>
+        <div className="hidden space-y-2 border-l border-border p-3 sm:block">
+          <p className="caption">Dashboard</p>
+          <div className="rounded-lg border border-border p-2.5">
+            <p className="text-h3 tabular-nums text-ink-900">6</p>
+            <p className="text-xs text-ink-600">Applied</p>
+          </div>
+          <div className="rounded-lg border border-border p-2.5">
+            <p className="flex items-center gap-1 text-xs font-medium text-ink-900">
+              <Icon name="calendar" className="size-3.5 text-ink-500" /> Interview
+            </p>
+            <p className="text-xs text-ink-600">Tue, 11:00 AM</p>
+          </div>
+          <div className="flex items-center gap-1.5 rounded-lg border border-border p-2.5 text-xs text-ink-700">
+            <Icon name="clock" className="size-3.5 text-warning-700" /> Needs prep
           </div>
         </div>
       </div>

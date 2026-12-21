@@ -1,29 +1,29 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui";
-import { cn } from "@/lib/cn";
 
 /** A landing page section with an anchor id and a labelled h2. */
 export function Section({
   id,
   title,
   intro,
-  muted,
+  eyebrow,
   children,
 }: {
   id: string;
   title: string;
   intro?: string;
-  muted?: boolean;
+  eyebrow?: string;
   children: ReactNode;
 }) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className={cn("py-16 sm:py-20", muted && "bg-surface-muted")}
+      className="scroll-mt-16 border-t border-border py-16 sm:py-24"
     >
-      <Container className="space-y-8">
+      <Container className="space-y-10">
         <div className="max-w-2xl space-y-3">
+          {eyebrow && <p className="caption text-brand-700">{eyebrow}</p>}
           <h2 id={`${id}-heading`} className="text-h1">
             {title}
           </h2>
