@@ -10,15 +10,18 @@ import { Button } from "@/components/ui";
 export function Composer({
   onSend,
   initialDraft = "",
+  busy = false,
 }: {
   onSend: (text: string) => void;
   initialDraft?: string;
+  /** True while the assistant is replying: typing is allowed, sending is not. */
+  busy?: boolean;
 }) {
   const [draft, setDraft] = useState(initialDraft);
 
   function send() {
     const text = draft.trim();
-    if (!text) return;
+    if (!text || busy) return;
     onSend(text);
     setDraft("");
   }
@@ -59,7 +62,7 @@ export function Composer({
             <span aria-hidden="true">🎙️</span>
             <span className="sr-only">Voice input (coming soon)</span>
           </Button>
-          <Button type="submit" disabled={!draft.trim()}>
+          <Button type="submit" disabled={!draft.trim() || busy}>
             Send
           </Button>
         </div>

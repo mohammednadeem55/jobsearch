@@ -13,9 +13,10 @@ const copy = {
   login: { title: "Welcome back", submit: "Log in", switchText: "New to Jobsearch?", switchLink: "Sign up", switchHref: "/signup" },
 } as const;
 
+/** priya.k@test.dev -> "Priya K": split the local part on dots, underscores, hyphens and digits. */
 function nameFromEmail(email: string) {
-  const local = email.split("@")[0]?.trim();
-  return local ? local.charAt(0).toUpperCase() + local.slice(1) : "";
+  const words = (email.split("@")[0] ?? "").split(/[._\-\d]+/).filter(Boolean);
+  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
 }
 
 /**

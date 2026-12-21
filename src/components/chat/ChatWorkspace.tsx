@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getMockReply, initialChatState, type ChatState } from "@/data/mockChat";
 import { ChatMessage, type ChatRole } from "./ChatMessage";
 import { Composer } from "./Composer";
 
@@ -13,28 +14,36 @@ const suggestions = [
   "What should I fix in my profile?",
 ];
 
+const TYPING_DELAY_MS = 700;
+
 /**
- * The main chat area. Replies are placeholders until the AI is connected;
- * replace `reply()` with a call to the chat API.
+ * The main chat area. Replies come from the mock assistant (getMockReply)
+ * until the AI is connected; swap that call for the chat API later.
  */
 export function ChatWorkspace({ userName, initialPrompt }: { userName: string; initialPrompt?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [typing, setTyping] = useState(false);
+  const chatState = useRef<ChatState>(initialChatState);
+  const nextId = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages]);
+  }, [messages, typing]);
 
-  function reply(text: string) {
-    return `Got it: "${text}". The AI assistant isn't connected yet, so this is a placeholder reply.`;
-  }
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   function send(text: string) {
-    setMessages((m) => [
-      ...m,
-      { id: m.length, role: "user", text },
-      { id: m.length + 1, role: "assistant", text: reply(text) },
-    ]);
+    if (typing) return;
+    setMessages((m) => [...m, { id: nextId.current++, role: "user", text }]);
+    setTyping(true);
+    timer.current = setTimeout(() => {
+      const { reply, state } = getMockReply(text, chatState.current);
+      chatState.current = state;
+      setMessages((m) => [...m, { id: nextId.current++, role: "assistant", text: reply }]);
+      setTyping(false);
+    }, TYPING_DELAY_MS);
   }
 
   return (
@@ -55,6 +64,7 @@ export function ChatWorkspace({ userName, initialPrompt }: { userName: string; i
                     <button
                       type="button"
                       onClick={() => send(s)}
+                      disabled={typing}
                       className="min-h-11 w-full rounded-[var(--radius-card)] border border-border bg-white px-4 py-3 text-left text-sm text-ink-900 hover:border-brand-700 hover:bg-brand-50"
                     >
                       {s}
@@ -71,13 +81,24 @@ export function ChatWorkspace({ userName, initialPrompt }: { userName: string; i
                   <ChatMessage key={m.id} role={m.role} text={m.text} />
                 ))}
               </ol>
+              {typing && (
+                // Hidden from screen readers: the reply itself is announced by the log region.
+                <p aria-hidden="true" className="mt-5 flex items-center gap-2 text-sm text-ink-600">
+                  <span className="flex gap-1">
+                    <span className="size-1.5 rounded-full bg-ink-600 motion-safe:animate-pulse" />
+                    <span className="size-1.5 rounded-full bg-ink-600 motion-safe:animate-pulse [animation-delay:150ms]" />
+                    <span className="size-1.5 rounded-full bg-ink-600 motion-safe:animate-pulse [animation-delay:300ms]" />
+                  </span>
+                  Assistant is typing…
+                </p>
+              )}
             </>
           )}
           <div ref={endRef} />
         </div>
       </div>
       <div className="mx-auto w-full max-w-3xl px-4 pb-4">
-        <Composer key={initialPrompt} onSend={send} initialDraft={initialPrompt} />
+        <Composer key={initialPrompt} onSend={send} initialDraft={initialPrompt} busy={typing} />
       </div>
     </div>
   );
