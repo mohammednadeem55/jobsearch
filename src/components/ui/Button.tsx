@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "inverse";
 type Size = "md" | "lg";
 
 const base =
@@ -13,6 +13,8 @@ const variants: Record<Variant, string> = {
   secondary:
     "border border-brand-700 bg-white text-brand-700 hover:bg-brand-50",
   ghost: "text-brand-700 hover:bg-brand-50",
+  /** For use on brand-coloured backgrounds. */
+  inverse: "bg-white text-brand-800 hover:bg-brand-50",
 };
 
 // Both sizes clear the 24x24 px minimum target size (WCAG 2.5.8); md is 44px tall.

@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout";
-import { Badge, ButtonLink, Card, Container, VisuallyHidden } from "@/components/ui";
+import { AppPage } from "@/components/app";
+import { Badge, ButtonLink, Card, VisuallyHidden } from "@/components/ui";
 import { jobs } from "@/data/jobs";
 
 export const metadata: Metadata = { title: "Jobs" };
 
 export default function JobsPage() {
   return (
-    <Container className="space-y-8">
-      <PageHeader
-        title="Jobs"
-        description="Sample IT roles for now. Pick one to practise its interview."
-      />
+    <AppPage title="Jobs" description="Sample IT roles for now. Pick one to start preparing.">
       <ul className="grid gap-4 sm:grid-cols-2">
         {jobs.map((job) => (
           <li key={job.id}>
@@ -28,20 +24,14 @@ export default function JobsPage() {
                 <dt className="text-ink-600">Experience</dt>
                 <dd>{job.experience}</dd>
               </dl>
-              <ButtonLink
-                href={`/practice?job=${job.id}`}
-                variant="secondary"
-                className="mt-auto self-start"
-              >
-                Practise this interview
-                <VisuallyHidden>
-                  {` for ${job.title} at ${job.company}`}
-                </VisuallyHidden>
+              <ButtonLink href="/home" variant="secondary" className="mt-auto self-start">
+                Prepare for this job
+                <VisuallyHidden>{`: ${job.title} at ${job.company}`}</VisuallyHidden>
               </ButtonLink>
             </Card>
           </li>
         ))}
       </ul>
-    </Container>
+    </AppPage>
   );
 }

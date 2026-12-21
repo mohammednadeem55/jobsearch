@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { SiteFooter, SiteHeader } from "@/components/layout";
 import { SkipLink } from "@/components/ui";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -17,6 +16,7 @@ export const viewport: Viewport = {
   themeColor: "#1d4ed8",
 };
 
+/** Root shell only. Each route group ((marketing), (app)) brings its own chrome and <main>. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -25,11 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <SkipLink />
-        <SiteHeader />
-        <main id="main" tabIndex={-1} className="flex-1 py-10 focus:outline-none">
-          {children}
-        </main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

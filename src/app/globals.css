@@ -41,27 +41,30 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-:root {
-  color-scheme: light;
-}
+/* Base styles live in the base layer so Tailwind utilities can override them. */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
 
-html {
-  /* Keep anchored headings clear of the sticky header (WCAG 2.4.11 Focus Not Obscured). */
-  scroll-padding-top: 5rem;
-}
+  html {
+    /* Keep anchored headings clear of the sticky header (WCAG 2.4.11 Focus Not Obscured). */
+    scroll-padding-top: 5rem;
+  }
 
-body {
-  background: var(--color-surface);
-  color: var(--color-ink-900);
-  font-family: var(--font-sans);
-  line-height: 1.6;
-}
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
 
-/* A single, highly visible focus indicator for everything (2.4.7, 2.4.13). */
-:focus-visible {
-  outline: 3px solid var(--color-brand-700);
-  outline-offset: 2px;
-  border-radius: 4px;
+  /* A single, highly visible focus indicator for everything (2.4.7, 2.4.13). */
+  :focus-visible {
+    outline: 3px solid var(--color-brand-700);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

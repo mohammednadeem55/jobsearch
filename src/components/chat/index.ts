@@ -1,2 +1,3 @@
 export { ChatMessage, type ChatRole } from "./ChatMessage";
-export { ChatPanel } from "./ChatPanel";
+export { ChatWorkspace } from "./ChatWorkspace";
+export { Composer } from "./Composer";

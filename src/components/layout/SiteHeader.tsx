@@ -1,28 +1,32 @@
-import { Suspense } from "react";
 import Link from "next/link";
-import { Container } from "@/components/ui";
+import { ButtonLink, Container, Logo } from "@/components/ui";
 import { site } from "@/lib/site";
-import { MainNav } from "./MainNav";
 
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-ink-900"
-        >
-          <span
-            aria-hidden="true"
-            className="grid size-8 place-items-center rounded-lg bg-brand-700 text-sm font-bold text-white"
-          >
-            J
-          </span>
-          {site.name}
-        </Link>
-        <Suspense>
-          <MainNav />
-        </Suspense>
+        <Logo />
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex items-center gap-1">
+            {site.marketingNav.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium text-ink-700 hover:bg-surface-muted hover:text-ink-900"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex items-center gap-2">
+          <ButtonLink href="/login" variant="ghost">
+            Log in
+          </ButtonLink>
+          <ButtonLink href="/signup">Sign up</ButtonLink>
+        </div>
       </Container>
     </header>
   );

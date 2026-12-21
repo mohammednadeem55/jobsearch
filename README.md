@@ -17,22 +17,31 @@ Built on Next.js 16 (App Router, TypeScript, Tailwind CSS v4). Next.js 16 differ
 
 ```
 src/
-  app/                  Routes only. Pages compose components; no styling logic here.
-    layout.tsx          Skip link, header, <main id="main">, footer
-    page.tsx            Home
-    jobs/page.tsx       Mock job list
-    practice/page.tsx   Mock interview chat preview
-    globals.css         Design tokens (@theme) + global focus and motion rules
+  app/                        Routes only. Pages compose components.
+    layout.tsx                Root: <html>, fonts, skip link
+    (marketing)/              Public pages with site header + footer
+      page.tsx                Landing page (/)
+      signup/, login/         Auth pages (mocked: submit goes to /home)
+    (app)/                    Signed-in pages inside the app shell (left nav)
+      home/                   Chat-first home + right-hand dashboard
+      notifications/, jobs/, profile/
+    globals.css               Design tokens (@theme) + base styles
   components/
-    ui/                 Generic building blocks: Button, ButtonLink, Card, Badge,
-                        TextField, Container, SkipLink, VisuallyHidden
-    layout/             App chrome: SiteHeader, MainNav, SiteFooter, PageHeader
-    chat/               Feature components: ChatPanel, ChatMessage
-  data/                 Mock data (jobs) until real sources exist
-  lib/                  Helpers (cn) and site config (name, nav)
+    ui/                       Generic building blocks: Button, ButtonLink, Card, Badge,
+                              TextField, ProgressBar, Logo, Container, SkipLink, VisuallyHidden
+    layout/                   Public chrome: SiteHeader, SiteFooter, PageHeader
+    marketing/                Landing page sections: Section, FeatureGrid
+    auth/                     AuthForm (sign up / log in)
+    app/                      Signed-in chrome: AppShell, SideNav, AppPage, HomeView
+    chat/                     ChatWorkspace, ChatMessage, Composer
+    dashboard/                DashboardPanel, StatGrid, AttentionList, ProfileCompletion
+  data/                       Mock data (jobs, dashboard, notifications) until there's a backend
+  lib/                        Helpers (cn) and site config
 ```
 
-Adding a feature: create `src/components/<feature>/` with an `index.ts`, build it from `components/ui`, and add a route in `src/app/<route>/page.tsx`. Add nav entries in `src/lib/site.ts`.
+Adding a feature: create `src/components/<feature>/` with an `index.ts`, build it from `components/ui`, and add a route under `src/app/(app)/<route>/page.tsx`. Add it to the left nav in `components/app/SideNav.tsx`.
+
+What's mocked: sign up / log in (no real accounts), chat replies (placeholder until the AI is connected: see `reply()` in `ChatWorkspace`), and all dashboard numbers (`src/data/dashboard.ts`).
 
 ## Design tokens
 
@@ -57,7 +66,9 @@ Baked into the foundation:
 - All controls at least 44px tall (target size 2.5.8).
 - Form fields always have a visible label; hints and errors are linked with `aria-describedby` and `aria-invalid`.
 - Current page marked with `aria-current="page"` and an underline, not colour alone.
-- Chat transcript is a `role="log"` live region so new messages are announced.
+- Chat transcript is a `role="log"` live region so new messages are announced. Enter sends, Shift + Enter adds a line.
+- Mobile menu and dashboard toggles use `aria-expanded`; the menu drawer moves focus in, closes on Escape and returns focus.
+- Form errors are announced next to the field, and focus moves to the first invalid field.
 - `prefers-reduced-motion` respected; `lang="en-IN"` set.
 - Accessible names include visible label text (2.5.3).
 

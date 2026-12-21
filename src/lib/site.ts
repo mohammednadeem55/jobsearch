@@ -1,9 +1,11 @@
 export const site = {
   name: "Jobsearch",
+  copyrightYear: 2026,
   tagline: "Practise for the exact job you want, and walk in ready.",
-  nav: [
-    { href: "/", label: "Home" },
-    { href: "/jobs", label: "Jobs" },
-    { href: "/practice", label: "Practice" },
+  marketingNav: [
+    { href: "/#features", label: "Features" },
+    { href: "/#how-it-works", label: "How it works" },
+    { href: "/#pricing", label: "Pricing" },
+    { href: "/#faq", label: "FAQ" },
   ],
 } as const;
