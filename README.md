@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jobsearch
 
-## Getting Started
+AI chat-first interview prep for IT job seekers in India. This is the app foundation: layout, design tokens, core accessible components and placeholder pages.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Built on Next.js 16 (App Router, TypeScript, Tailwind CSS v4). Next.js 16 differs from older versions; see `AGENTS.md` and `node_modules/next/dist/docs/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/                  Routes only. Pages compose components; no styling logic here.
+    layout.tsx          Skip link, header, <main id="main">, footer
+    page.tsx            Home
+    jobs/page.tsx       Mock job list
+    practice/page.tsx   Mock interview chat preview
+    globals.css         Design tokens (@theme) + global focus and motion rules
+  components/
+    ui/                 Generic building blocks: Button, ButtonLink, Card, Badge,
+                        TextField, Container, SkipLink, VisuallyHidden
+    layout/             App chrome: SiteHeader, MainNav, SiteFooter, PageHeader
+    chat/               Feature components: ChatPanel, ChatMessage
+  data/                 Mock data (jobs) until real sources exist
+  lib/                  Helpers (cn) and site config (name, nav)
+```
 
-## Learn More
+Adding a feature: create `src/components/<feature>/` with an `index.ts`, build it from `components/ui`, and add a route in `src/app/<route>/page.tsx`. Add nav entries in `src/lib/site.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Design tokens
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Defined once in `src/app/globals.css` and used as Tailwind classes (`bg-brand-700`, `text-ink-600`, `border-border-strong`, ...).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Token | Hex | Use | Contrast on white |
+| --- | --- | --- | --- |
+| brand-700 | #1d4ed8 | Primary buttons, links, focus ring | 6.7:1 |
+| brand-800 | #1e40af | Hover, active nav | 8.7:1 |
+| brand-50 | #eff6ff | Tinted backgrounds | n/a |
+| ink-900 | #0f172a | Body text, headings | 17.8:1 |
+| ink-600 | #475569 | Secondary text | 7.6:1 |
+| border-strong | #64748b | Form field borders | 4.8:1 |
+| danger-700 | #b91c1c | Errors | 6.5:1 |
 
-## Deploy on Vercel
+## Accessibility (WCAG 2.2 AA)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Baked into the foundation:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Skip link as the first focusable element; one `<main>` landmark; labelled `nav`.
+- Visible 3px focus ring on everything (`:focus-visible`), sticky header uses `scroll-padding-top` so focus isn't hidden (2.4.11).
+- All controls at least 44px tall (target size 2.5.8).
+- Form fields always have a visible label; hints and errors are linked with `aria-describedby` and `aria-invalid`.
+- Current page marked with `aria-current="page"` and an underline, not colour alone.
+- Chat transcript is a `role="log"` live region so new messages are announced.
+- `prefers-reduced-motion` respected; `lang="en-IN"` set.
+- Accessible names include visible label text (2.5.3).
+
+Checked with axe-core (WCAG 2.0–2.2 A/AA rules) on every page at desktop and mobile widths: 0 violations. Keep it that way: run an axe check (browser extension or `@axe-core/cli`) on new pages, and test with keyboard only.
