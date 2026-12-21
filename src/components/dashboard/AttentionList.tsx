@@ -42,7 +42,7 @@ export function AttentionList() {
                 <Icon name={a.icon} className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <Link href={a.href} className="group inline-flex items-center gap-1 text-small font-semibold text-ink-900 hover:text-brand-700">
+                <Link href={a.href} className="group inline-flex min-h-7 items-center gap-1 text-small font-semibold text-ink-900 hover:text-brand-700">
                   {a.title}
                   <Icon name="chevron" className="size-4 text-ink-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-brand-700" />
                 </Link>

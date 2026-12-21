@@ -20,14 +20,15 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Pro
 
 function Fact({ icon, label, value }: { icon: IconName; label: string; value: string }) {
   return (
-    <div className="flex items-start gap-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-control)] bg-canvas text-ink-600 ring-1 ring-border">
-        <Icon name={icon} className="size-4" />
-      </span>
-      <div>
-        <dt className="text-xs text-ink-600">{label}</dt>
-        <dd className="text-small font-semibold text-ink-900">{value}</dd>
-      </div>
+    // A <dl> group may only hold <dt>/<dd>, so the icon sits inside the <dt>.
+    <div className="relative min-h-9 pl-12">
+      <dt className="text-xs text-ink-600">
+        <span aria-hidden="true" className="absolute left-0 top-0 grid size-9 place-items-center rounded-[var(--radius-control)] bg-canvas text-ink-600 ring-1 ring-border">
+          <Icon name={icon} className="size-4" />
+        </span>
+        {label}
+      </dt>
+      <dd className="text-small font-semibold text-ink-900">{value}</dd>
     </div>
   );
 }

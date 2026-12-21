@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppPage } from "@/components/app";
-import { Badge, ButtonLink, Card } from "@/components/ui";
-import { applications, getApplication, jobFor } from "@/data/applications";
+import { CompanyMark } from "@/components/applications/ApplicationList";
+import { ButtonLink, Card, Icon, StatusPill } from "@/components/ui";
+import {
+  applications,
+  getApplication,
+  jobFor,
+  stagePills,
+} from "@/data/applications";
 
 // Every id is prerendered by generateStaticParams, so blocking on params is fine.
 export const instant = false;
@@ -12,38 +17,58 @@ export function generateStaticParams() {
   return applications.map((a) => ({ id: a.id }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/applications/[id]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/applications/[id]">): Promise<Metadata> {
   const app = getApplication((await params).id);
-  return { title: app ? `${jobFor(app).title} at ${jobFor(app).company}` : "Application" };
+  return {
+    title: app
+      ? `${jobFor(app).title} at ${jobFor(app).company}`
+      : "Application",
+  };
 }
 
-export default async function ApplicationPage({ params }: PageProps<"/applications/[id]">) {
+export default async function ApplicationPage({
+  params,
+}: PageProps<"/applications/[id]">) {
   const app = getApplication((await params).id);
   if (!app) notFound();
   const job = jobFor(app);
   const prepPrompt = `Prep me for the ${job.title} interview at ${job.company}`;
 
   return (
-    <AppPage title={`${job.title} at ${job.company}`} description={`${job.location} · ${job.salary} · Applied ${app.applied}`}>
-      <p>
-        <Link href="/applications" className="text-small font-medium text-brand-700 underline underline-offset-4">
-          ← All applications
-        </Link>
-      </p>
-
-      <Card className="space-y-4">
-        <div className="flex flex-wrap gap-2">
-          <Badge tone={app.stage === "interview" ? "brand" : "neutral"}>
-            {app.stage === "interview" ? "Interview scheduled" : "Pending"}
-          </Badge>
-          {app.needsPrep && <Badge>Needs prep</Badge>}
+    <AppPage
+      back={{ href: "/applications", label: "All applications" }}
+      eyebrow="Application"
+      title={`${job.title} at ${job.company}`}
+      description={`${job.location} · ${job.salary} · Applied ${app.applied}`}
+    >
+      <Card className="space-y-5">
+        <div className="flex items-start gap-4">
+          <CompanyMark name={job.company} />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap gap-2">
+              {stagePills(app).map((pill) => (
+                <StatusPill key={pill.label} tone={pill.tone}>
+                  {pill.label}
+                </StatusPill>
+              ))}
+            </div>
+            <p className="text-ink-700">
+              <span className="font-semibold text-ink-900">Next step:</span>{" "}
+              {app.nextStep}
+            </p>
+          </div>
         </div>
-        <p>
-          <span className="font-semibold">Next step:</span> {app.nextStep}
-        </p>
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href={`/home?prompt=${encodeURIComponent(prepPrompt)}`}>Prepare with the assistant</ButtonLink>
-          <ButtonLink href={`/prepare/resume-builder?job=${job.id}`} variant="secondary">
+          <ButtonLink href={`/home?prompt=${encodeURIComponent(prepPrompt)}`}>
+            <Icon name="sparkle" className="size-4" />
+            Prepare with the assistant
+          </ButtonLink>
+          <ButtonLink
+            href={`/prepare/resume-builder?job=${job.id}`}
+            variant="secondary"
+          >
             View tailored resume
           </ButtonLink>
           <ButtonLink href={`/jobs/${job.id}`} variant="secondary">
@@ -56,13 +81,34 @@ export default async function ApplicationPage({ params }: PageProps<"/applicatio
         <h2 id="timeline" className="text-h3">
           Timeline
         </h2>
-        <ol className="space-y-0 border-l border-border pl-6">
+        <ol>
           {app.timeline.map((step, i) => (
-            <li key={i} className="relative pb-6 last:pb-0">
-              <span aria-hidden="true" className="absolute -left-[30.5px] top-1.5 size-3 rounded-full border-2 border-brand-700 bg-white" />
-              <p className="text-small text-ink-600">{step.date}</p>
-              <p className="font-medium">{step.label}</p>
-              {step.detail && <p className="text-small text-ink-700">{step.detail}</p>}
+            <li key={i} className="relative flex gap-4 pb-6 last:pb-0">
+              {/* Dot and the connector to the next step. */}
+              <span
+                aria-hidden="true"
+                className="relative flex w-3 shrink-0 justify-center"
+              >
+                <span
+                  className={
+                    i === app.timeline.length - 1
+                      ? "mt-1.5 size-2.5 rounded-full bg-brand-700 ring-4 ring-brand-50"
+                      : "mt-1.5 size-2.5 rounded-full bg-border-strong"
+                  }
+                />
+                {i < app.timeline.length - 1 && (
+                  <span className="absolute bottom-[-0.375rem] top-5 w-px bg-border" />
+                )}
+              </span>
+              <div className="min-w-0">
+                <p className="text-small tabular-nums text-ink-600">
+                  {step.date}
+                </p>
+                <p className="font-medium text-ink-900">{step.label}</p>
+                {step.detail && (
+                  <p className="text-small text-ink-700">{step.detail}</p>
+                )}
+              </div>
             </li>
           ))}
         </ol>
