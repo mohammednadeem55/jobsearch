@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Icon } from "@/components/ui";
 
 export type ChatRole = "assistant" | "user";
 
@@ -16,7 +17,7 @@ function inline(text: string, isUser: boolean): ReactNode[] {
       <Link
         key={match.index}
         href={match[2]}
-        className={cn("font-medium underline underline-offset-4", isUser ? "text-white" : "text-brand-700")}
+        className={cn("font-semibold text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-700", isUser && "text-brand-800")}
       >
         {match[1]}
       </Link>,
@@ -49,7 +50,7 @@ function Formatted({ text, isUser }: { text: string; isUser: boolean }) {
   const flushBullets = () => {
     if (bullets.length) {
       blocks.push(
-        <ul key={blocks.length} className="list-disc space-y-1 pl-5">
+        <ul key={blocks.length} className="list-disc space-y-1 pl-5 marker:text-ink-400">
           {bullets.map((b, i) => (
             <li key={i}>{inline(b, isUser)}</li>
           ))}
@@ -76,29 +77,36 @@ function Formatted({ text, isUser }: { text: string; isUser: boolean }) {
   return <div className="space-y-3">{blocks}</div>;
 }
 
+/** Formatted message text (paragraphs, bullets, in-app links). */
+export function MessageText({ text, isUser = false }: { text: string; isUser?: boolean }) {
+  return <Formatted text={text} isUser={isUser} />;
+}
+
+/** The assistant's mark next to its messages. */
+export function AssistantMark() {
+  return (
+    <span aria-hidden="true" className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-brand-700 text-white shadow-[var(--shadow-xs)]">
+      <Icon name="sparkle" className="size-4" />
+    </span>
+  );
+}
+
+/** A simple read-only message (used for saved chats and previews). */
 export function ChatMessage({ role, text }: { role: ChatRole; text: string }) {
   const isUser = role === "user";
-  return (
-    <li className={cn("flex gap-3 animate-enter", isUser && "flex-row-reverse")}>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold",
-          isUser ? "bg-brand-100 text-brand-800" : "bg-gradient-to-br from-brand-600 to-navy-800 text-white",
-        )}
-      >
-        {isUser ? "You" : "J"}
-      </span>
-      <div
-        className={cn(
-          "max-w-[85%] rounded-2xl px-4 py-3 leading-relaxed sm:max-w-[80%]",
-          isUser
-            ? "rounded-tr-md bg-brand-700 text-white shadow-[var(--shadow-sm)]"
-            : "rounded-tl-md border border-border bg-white text-ink-900 shadow-[var(--shadow-xs)]",
-        )}
-      >
-        <p className="sr-only">{isUser ? "You said:" : "Assistant said:"}</p>
-        <Formatted text={text} isUser={isUser} />
+  return isUser ? (
+    <li className="flex justify-end animate-enter">
+      <div className="max-w-[85%] rounded-2xl rounded-br-md bg-subtle px-4 py-2.5 text-ink-900">
+        <p className="sr-only">You said:</p>
+        <Formatted text={text} isUser />
+      </div>
+    </li>
+  ) : (
+    <li className="flex gap-3 animate-enter">
+      <AssistantMark />
+      <div className="min-w-0 flex-1 text-ink-900">
+        <p className="sr-only">Assistant said:</p>
+        <Formatted text={text} isUser={false} />
       </div>
     </li>
   );

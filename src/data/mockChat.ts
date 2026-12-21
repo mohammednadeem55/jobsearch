@@ -9,13 +9,43 @@
 import { jobs as allJobs, type Job } from "./jobs";
 import { roleKits as kits } from "./roleKits";
 import { profileTasksFor, readProfile } from "./profile";
+import { applications, appliedJobsStore, userApplications } from "./applications";
 
 export type ChatState = {
   mode: "idle" | "offer" | "interview";
   job?: string;
   step?: number;
   scores?: number[];
+  /** The questions for the current interview (all four, or only the weak ones). */
+  questions?: string[];
+  /** Questions that scored 3 or less in the last interview, for "Practise weak areas". */
+  weak?: string[];
 };
+
+/** Rich content shown under (or, for feedback, above) an assistant message. */
+export type ChatCard =
+  | { kind: "jobs"; jobIds: string[] }
+  | { kind: "prep"; jobId: string }
+  | { kind: "resume"; jobId: string }
+  | { kind: "applications"; appIds: string[] }
+  | { kind: "feedback"; question: number; score: number; strength: string; improve: string }
+  | { kind: "scorecard"; jobId: string; questions: string[]; scores: number[] };
+
+export type MockReply = {
+  reply: string;
+  state: ChatState;
+  cards?: ChatCard[];
+  /** Suggested next messages, shown as buttons under the reply. */
+  quick?: string[];
+};
+
+/** What the interview UI needs to know about the interview in progress. */
+export function interviewInfo(state: ChatState) {
+  if (state.mode !== "interview") return null;
+  const job = jobById(state.job);
+  const total = questionsFor(job, state).length;
+  return { job, step: state.step ?? 0, total };
+}
 
 // The chat only talks about roles it has prep content for.
 const jobs = allJobs.filter((j) => j.id in kits);
@@ -45,9 +75,17 @@ const has = (t: string, words: string[]) => words.some((w) => t.includes(w));
 const jobById = (id?: string) => jobs.find((j) => j.id === id) ?? jobs[0];
 const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
 
-function questionsFor(job: Job) {
-  const kit = kits[job.id];
-  return [hrQuestion, ...kit.technical, "Last one, behavioural: tell me about a time you disagreed with a teammate. What did you do?"];
+const behavioural = "Behavioural: tell me about a time you disagreed with a teammate. What did you do?";
+
+function questionsFor(job: Job, state?: ChatState) {
+  if (state?.questions?.length) return state.questions;
+  return [hrQuestion, ...kits[job.id].technical, behavioural];
+}
+
+function hintFor(job: Job, question: string) {
+  if (question === hrQuestion) return "Use Present → Past → Future in 60–90 seconds: what you do now, one achievement with a number, and why this role.";
+  if (question === behavioural) return "Use STAR: the Situation, your Task, the Action you took, and the Result. Keep the conflict respectful and end with what you learned.";
+  return `Think about: ${kits[job.id].topics.slice(0, 2).join(" and ")}. Explain your reasoning out loud and give one real example.`;
 }
 
 /** Score an answer 1–5 from simple signals: length, numbers, structure, ownership. */
@@ -61,7 +99,7 @@ function scoreAnswer(answer: string) {
   return Math.min(score, 5);
 }
 
-function feedback(answer: string, score: number) {
+function feedback(answer: string, score: number): { strength: string; improve: string } {
   const words = answer.trim().split(/\s+/).filter(Boolean).length;
   const strength =
     /\d/.test(answer) ? "you backed it up with a number, which makes it believable."
@@ -72,71 +110,82 @@ function feedback(answer: string, score: number) {
     words < 15 ? "Say more: aim for 4–6 sentences with one concrete example."
     : !/\d/.test(answer) ? "Add a result with a number (time saved, % improved, users affected)."
     : "Finish with what you learned or would do differently. Interviewers like reflection.";
-  return `Strength: ${strength}\nTo improve: ${improve}\nScore: ${score}/5`;
+  return { strength: strength.charAt(0).toUpperCase() + strength.slice(1), improve };
 }
 
-function prepPack(job: Job) {
-  const kit = kits[job.id];
-  return [
-    `Here's your prep pack for ${job.title} at ${job.company} (${job.location}, ${job.experience}).`,
-    `What the role needs:\n${list(kit.needs)}`,
-    `Likely questions:\n${list(kit.questions)}`,
-    `Topics to brush up:\n${list(kit.topics)}`,
-    `Want to try a 4-question mock interview for this role now? Say "yes" to start, or "stop" any time to end it.`,
-  ].join("\n\n");
-}
-
-function startInterview(job: Job): { reply: string; state: ChatState } {
+function prepPack(job: Job): MockReply {
   return {
-    reply: `Great, mock interview for ${job.title} at ${job.company}. I'll ask 4 questions, one at a time, and give feedback after each. Type "stop" to end early.\n\nQuestion 1 of 4: ${questionsFor(job)[0]}`,
-    state: { mode: "interview", job: job.id, step: 0, scores: [] },
+    reply: `Here's your prep pack for ${job.title} at ${job.company} (${job.location}, ${job.experience}). Tick off topics as you study them; I'll remember your progress.`,
+    cards: [{ kind: "prep", jobId: job.id }],
+    quick: ["Start mock interview", "Tailor my resume for this role", "Domain knowledge for this role", "Not now"],
+    state: { mode: "offer", job: job.id },
   };
 }
 
-function continueInterview(text: string, state: ChatState): { reply: string; state: ChatState } {
+const interviewQuick = ["Give me a hint", "End interview"];
+
+function startInterview(job: Job, questions?: string[]): MockReply {
+  const state: ChatState = { mode: "interview", job: job.id, step: 0, scores: [], questions };
+  const qs = questionsFor(job, state);
+  const what = questions ? `a ${qs.length}-question practice round on your weak areas` : `${qs.length} questions`;
+  return {
+    reply: `Mock interview for ${job.title} at ${job.company}: ${what}, one at a time, with feedback after each. Answer in your own words, type or use the mic.\n\nQuestion 1 of ${qs.length}: ${qs[0]}`,
+    quick: interviewQuick,
+    state,
+  };
+}
+
+function continueInterview(text: string, state: ChatState): MockReply {
   const job = jobById(state.job);
-  const questions = questionsFor(job);
+  const questions = questionsFor(job, state);
   const step = state.step ?? 0;
   const score = scoreAnswer(text);
   const scores = [...(state.scores ?? []), score];
-  const fb = feedback(text, score);
+  const card: ChatCard = { kind: "feedback", question: step, score, ...feedback(text, score) };
 
   if (step + 1 < questions.length) {
     return {
-      reply: `${fb}\n\nQuestion ${step + 2} of ${questions.length}: ${questions[step + 1]}`,
+      reply: `Question ${step + 2} of ${questions.length}: ${questions[step + 1]}`,
+      cards: [card],
+      quick: interviewQuick,
       state: { ...state, step: step + 1, scores },
     };
   }
 
-  const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
-  const weakest = scores.indexOf(Math.min(...scores));
+  const weak = questions.filter((_, i) => scores[i] <= 3);
   return {
-    reply: [
-      fb,
-      `That's the end of your mock interview for ${job.title} at ${job.company}.`,
-      `Average score: ${avg}/5 (${scores.map((s, i) => `Q${i + 1}: ${s}`).join(", ")})`,
-      `Two things to practise:\n- Question ${weakest + 1}: re-answer it using STAR (Situation, Task, Action, Result).\n- Add one measurable result to every answer, even an estimate.`,
-      `Say "mock interview" to go again, or ask me to tailor your resume for this role.`,
-    ].join("\n\n"),
-    state: { mode: "idle", job: job.id },
+    reply: `That's the end of your mock interview for ${job.title} at ${job.company}. Here's how you did.`,
+    cards: [card, { kind: "scorecard", jobId: job.id, questions, scores }],
+    state: { mode: "idle", job: job.id, weak },
   };
 }
 
-function resume(job: Job) {
-  const kit = kits[job.id];
-  return [
-    `Here's your resume tailored for ${job.title} at ${job.company}.`,
-    `Summary:\n${kit.summary}`,
-    `Experience bullets, rewritten to lead with results:\n${list(kit.bullets)}`,
-    `Swap in your real numbers. If you [upload your current resume](/profile), I can rewrite the rest of it too.`,
-  ].join("\n\n");
+/** "Try this answer again": go back one question and drop its score. */
+function retryQuestion(state: ChatState): MockReply {
+  const job = jobById(state.job);
+  const questions = questionsFor(job, state);
+  const step = Math.max(0, (state.step ?? 1) - 1);
+  return {
+    reply: `Sure, take another go at it.\n\nQuestion ${step + 1} of ${questions.length}: ${questions[step]}`,
+    quick: interviewQuick,
+    state: { ...state, step, scores: (state.scores ?? []).slice(0, step) },
+  };
+}
+
+function resume(job: Job): MockReply {
+  return {
+    reply: `I've rewritten your experience bullets for ${job.title} at ${job.company} so they lead with results. Compare them with your current ones, then pick a version.`,
+    cards: [{ kind: "resume", jobId: job.id }],
+    quick: ["Start mock interview", "Find jobs that match me"],
+    state: { mode: "idle", job: job.id },
+  };
 }
 
 function domain(job: Job) {
   return [
     `Domain knowledge for ${job.title} at ${job.company} (${job.domain}):`,
     list(kits[job.id].domain),
-    `Want me to quiz you on these? Say "mock interview".`,
+    `Want me to quiz you on these?`,
   ].join("\n\n");
 }
 
@@ -165,7 +214,7 @@ function profile() {
   ].join("\n\n");
 }
 
-function matches(text: string) {
+function matches(text: string): MockReply {
   const picked = findJob(text);
   const options = picked ? [picked, ...jobs.filter((j) => j.domain === picked.domain && j.id !== picked.id)] : jobs.slice(0, 3);
   const reasons: Record<string, string> = {
@@ -178,11 +227,25 @@ function matches(text: string) {
     "sec-1": "a good first security role if you know networking and logs.",
   };
   const top = (options.length >= 2 ? options : [...options, ...jobs.filter((j) => !options.includes(j))]).slice(0, 3);
-  return [
-    `Here are jobs that match you:`,
-    list(top.map((j) => `${j.title} at ${j.company}, ${j.location} (${j.experience}): ${reasons[j.id]}`)),
-    `Say "prep me for" one of these and I'll build a prep pack. [See all jobs](/jobs)`,
-  ].join("\n\n");
+  return {
+    reply: `Here are ${top.length} jobs that match your profile. Prepare for one, apply with a tailored resume, or save it for later.`,
+    cards: [{ kind: "jobs", jobIds: top.map((j) => j.id) }],
+    quick: ["Show my applications", "What should I fix in my profile?"],
+    state: { mode: "idle" },
+  };
+}
+
+function applicationsReply(text: string): MockReply {
+  const job = findJob(text);
+  const all = [...userApplications(appliedJobsStore.read()), ...applications];
+  const picked = job ? all.filter((a) => a.jobId === job.id) : all;
+  const apps = picked.length ? picked : all;
+  return {
+    reply: job && picked.length ? `Here's where your ${job.title} application stands.` : `You have ${all.length} applications. Here's where each one stands.`,
+    cards: [{ kind: "applications", appIds: apps.slice(0, 4).map((a) => a.id) }],
+    quick: ["Prep me for my next interview", "Find jobs that match me"],
+    state: { mode: "idle", job: job?.id },
+  };
 }
 
 const fallback = [
@@ -196,19 +259,37 @@ const fallback = [
   `I can also explain domain knowledge or how to answer "Tell me about yourself".`,
 ].join("\n\n");
 
-export function getMockReply(text: string, state: ChatState): { reply: string; state: ChatState } {
-  const t = text.toLowerCase().trim();
+const generalQuick = ["Find jobs that match me", "Start mock interview", "Tailor my resume", "Show my applications"];
+const text = (reply: string, state: ChatState, quick?: string[]): MockReply => ({ reply, state, quick });
+
+export function getMockReply(input: string, state: ChatState): MockReply {
+  const t = input.toLowerCase().trim();
 
   if (state.mode === "interview") {
     if (/^(stop|end|quit|exit)\b/.test(t)) {
-      return { reply: `Mock interview stopped. Say "mock interview" whenever you want to try again.`, state: { mode: "idle", job: state.job } };
+      return text(`Mock interview stopped. Start again whenever you're ready.`, { mode: "idle", job: state.job }, ["Start mock interview", "Tailor my resume for this role"]);
     }
-    return continueInterview(text, state);
+    const job = jobById(state.job);
+    if (/^(hint|give me a hint)/.test(t)) {
+      const q = questionsFor(job, state)[state.step ?? 0];
+      return text(`Hint: ${hintFor(job, q)}\n\nWhen you're ready, answer the question above.`, state, ["End interview"]);
+    }
+    if (/^try (this|that) answer again/.test(t) && (state.step ?? 0) > 0) return retryQuestion(state);
+    return continueInterview(input, state);
   }
 
   const job = findJob(t);
   const current = job ?? (state.job ? jobById(state.job) : undefined);
 
+  if (/^practi[sc]e weak areas/.test(t)) {
+    const target = current ?? jobs[0];
+    return state.weak?.length
+      ? startInterview(target, state.weak)
+      : text(`Nice: none of your answers scored 3 or below, so there's nothing weak to drill. Want a fresh round?`, state, ["Start mock interview", "Tailor my resume for this role"]);
+  }
+  if (state.mode === "offer" && /^(no|not now|later|nope)\b/.test(t)) {
+    return text(`No problem. Your prep pack is saved, so you can come back to it any time.`, { mode: "idle", job: state.job }, generalQuick);
+  }
   if (state.mode === "offer" && /^(yes|yeah|yep|sure|ok|okay|start|let'?s go|go)\b/.test(t)) {
     return startInterview(jobById(state.job));
   }
@@ -216,23 +297,29 @@ export function getMockReply(text: string, state: ChatState): { reply: string; s
     return startInterview(current ?? jobs[0]);
   }
   if (has(t, ["resume", "cv"])) {
-    return { reply: resume(current ?? jobs[0]), state: { mode: "idle", job: (current ?? jobs[0]).id } };
+    return resume(current ?? jobs[0]);
   }
   if (has(t, ["tell me about yourself", "communicat", "how to talk", "how do i talk", "how to answer", "star method"])) {
-    return { reply: communication(current), state: { ...state, mode: "idle" } };
+    return text(communication(current), { ...state, mode: "idle" }, ["Start mock interview", "Find jobs that match me"]);
   }
   if (has(t, ["domain", "concept", "what should i know", "industry"])) {
-    return { reply: domain(current ?? jobs[0]), state: { mode: "idle", job: (current ?? jobs[0]).id } };
+    const target = current ?? jobs[0];
+    return text(domain(target), { mode: "idle", job: target.id }, ["Start mock interview", "Tailor my resume for this role"]);
   }
   if (has(t, ["profile"])) {
-    return { reply: profile(), state: { ...state, mode: "idle" } };
+    return text(profile(), { ...state, mode: "idle" }, ["Find jobs that match me", "Tailor my resume"]);
+  }
+  if (has(t, ["application", "status", "applied"])) {
+    return applicationsReply(t);
   }
   if (has(t, ["find", "match", "jobs", "openings", "vacanc"])) {
-    return { reply: matches(t), state: { ...state, mode: "idle" } };
+    return matches(t);
+  }
+  if (has(t, ["next interview"])) {
+    return prepPack(jobs.find((j) => j.id === "fe-1") ?? jobs[0]);
   }
   if (has(t, ["prep", "prepare", "interview"]) || job) {
-    const target = current ?? jobs[0];
-    return { reply: prepPack(target), state: { mode: "offer", job: target.id } };
+    return prepPack(current ?? jobs[0]);
   }
-  return { reply: fallback, state: { ...state, mode: "idle" } };
+  return text(fallback, { ...state, mode: "idle" }, generalQuick);
 }
