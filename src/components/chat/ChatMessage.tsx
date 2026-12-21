@@ -79,20 +79,22 @@ function Formatted({ text, isUser }: { text: string; isUser: boolean }) {
 export function ChatMessage({ role, text }: { role: ChatRole; text: string }) {
   const isUser = role === "user";
   return (
-    <li className={cn("flex gap-3", isUser && "flex-row-reverse")}>
+    <li className={cn("flex gap-3 animate-enter", isUser && "flex-row-reverse")}>
       <span
         aria-hidden="true"
         className={cn(
           "grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold",
-          isUser ? "bg-brand-100 text-brand-800" : "bg-brand-700 text-white",
+          isUser ? "bg-brand-100 text-brand-800" : "bg-gradient-to-br from-brand-600 to-navy-800 text-white",
         )}
       >
         {isUser ? "You" : "J"}
       </span>
       <div
         className={cn(
-          "max-w-[80%] rounded-2xl px-4 py-3",
-          isUser ? "bg-brand-700 text-white" : "border border-border bg-surface-muted text-ink-900",
+          "max-w-[85%] rounded-2xl px-4 py-3 leading-relaxed sm:max-w-[80%]",
+          isUser
+            ? "rounded-tr-md bg-brand-700 text-white shadow-[var(--shadow-sm)]"
+            : "rounded-tl-md border border-border bg-white text-ink-900 shadow-[var(--shadow-xs)]",
         )}
       >
         <p className="sr-only">{isUser ? "You said:" : "Assistant said:"}</p>

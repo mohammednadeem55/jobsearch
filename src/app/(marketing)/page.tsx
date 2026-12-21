@@ -1,13 +1,13 @@
-import { FeatureGrid, Section, type Feature } from "@/components/marketing";
-import { Badge, ButtonLink, Card, Container } from "@/components/ui";
+import { AppPreview, FeatureGrid, Section, type Feature } from "@/components/marketing";
+import { ButtonLink, Card, Container, Icon } from "@/components/ui";
 
 const features: Feature[] = [
-  { icon: "💬", title: "Chat or talk to prepare", body: "Everything starts with a conversation. Type or speak, and the assistant guides you through each step." },
-  { icon: "🎯", title: "Prep for one specific job", body: "Paste a job posting and get a prep pack built from that role, that company and the skills they ask for." },
-  { icon: "🎙️", title: "Realistic mock interviews", body: "Practise technical, HR and managerial rounds with an AI interviewer, then get clear feedback on every answer." },
-  { icon: "📄", title: "A resume for every job", body: "Your resume is rewritten for each role, highlighting what that company is looking for." },
-  { icon: "📨", title: "Apply in one step", body: "Send your tailored resume to the company when you're ready, and track every application." },
-  { icon: "📊", title: "See where you stand", body: "A dashboard shows what you've applied to, what's pending and which interviews still need prep." },
+  { icon: "chat", title: "Chat or talk to prepare", body: "Everything starts with a conversation. Type or speak, and the assistant guides you through each step." },
+  { icon: "target", title: "Prep for one specific job", body: "Paste a job posting and get a prep pack built from that role, that company and the skills they ask for." },
+  { icon: "mic", title: "Realistic mock interviews", body: "Practise technical, HR and managerial rounds with an AI interviewer, then get clear feedback on every answer." },
+  { icon: "file", title: "A resume for every job", body: "Your resume is rewritten for each role, highlighting what that company is looking for." },
+  { icon: "send", title: "Apply in one step", body: "Send your tailored resume to the company when you're ready, and track every application." },
+  { icon: "chart", title: "See where you stand", body: "A dashboard shows what you've applied to, what's pending and which interviews still need prep." },
 ];
 
 const steps = [
@@ -27,14 +27,26 @@ const faqs = [
 export default function LandingPage() {
   return (
     <>
-      <section aria-labelledby="hero-heading" className="bg-gradient-to-b from-brand-50 to-white">
-        <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <div className="space-y-6">
-            <Badge>For IT job seekers in India</Badge>
-            <h1 id="hero-heading" className="text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl">
+      <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden">
+        {/* Soft radial glow plus a faint dot grid that fades out toward the edges. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_70%_20%,var(--color-brand-100)_0%,transparent_70%),radial-gradient(40%_50%_at_10%_80%,var(--color-brand-50)_0%,transparent_70%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(var(--color-brand-200)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(70%_60%_at_50%_30%,black,transparent)] opacity-70"
+        />
+        <Container className="grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+          <div className="space-y-6 animate-enter">
+            <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3 py-1 text-sm font-medium text-brand-800 shadow-[var(--shadow-xs)] backdrop-blur">
+              <Icon name="sparkle" className="size-4 text-brand-700" />
+              For IT job seekers in India
+            </p>
+            <h1 id="hero-heading" className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
               Clear the interview for the job you actually want.
             </h1>
-            <p className="text-lg text-ink-600">
+            <p className="max-w-xl text-lg text-ink-600">
               Chat with an AI coach that preps you for a specific job and company, runs mock
               interviews, and writes a resume tailored to that role.
             </p>
@@ -43,15 +55,7 @@ export default function LandingPage() {
               <ButtonLink href="/#how-it-works" size="lg" variant="secondary">See how it works</ButtonLink>
             </div>
           </div>
-          <Card className="space-y-3 bg-white" aria-hidden="true">
-            <p className="text-xs font-semibold text-ink-600">Preview</p>
-            <div className="rounded-2xl border border-border bg-surface-muted px-4 py-3 text-sm">
-              I have an interview for Frontend Engineer at Acme Fintech on Tuesday.
-            </div>
-            <div className="ml-auto max-w-[90%] rounded-2xl bg-brand-700 px-4 py-3 text-sm text-white">
-              Great. They focus on React performance and system design. Want to start with a 20-minute technical round?
-            </div>
-          </Card>
+          <AppPreview />
         </Container>
       </section>
 
@@ -63,8 +67,11 @@ export default function LandingPage() {
         <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
             <li key={step.title}>
-              <Card className="h-full space-y-2">
-                <p className="text-sm font-semibold text-brand-700">Step {i + 1}</p>
+              <Card interactive className="h-full space-y-2">
+                <p className="grid size-8 place-items-center rounded-full bg-brand-700 text-sm font-semibold text-white">
+                  <span className="sr-only">Step </span>
+                  {i + 1}
+                </p>
                 <h3 className="text-lg font-semibold">{step.title}</h3>
                 <p className="text-ink-600">{step.body}</p>
               </Card>
@@ -99,12 +106,12 @@ export default function LandingPage() {
       </Section>
 
       <Section id="faq" title="Questions" muted>
-        <div className="max-w-3xl divide-y divide-border rounded-[var(--radius-card)] border border-border bg-white">
+        <div className="max-w-3xl divide-y divide-border rounded-[var(--radius-card)] border border-border bg-white shadow-[var(--shadow-sm)]">
           {faqs.map((f) => (
             <details key={f.q} className="group px-5">
               <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 font-medium">
                 {f.q}
-                <span aria-hidden="true" className="text-brand-700 transition-transform group-open:rotate-45">+</span>
+                <Icon name="plus" className="size-5 shrink-0 text-brand-700 transition-transform duration-200 group-open:rotate-45" />
               </summary>
               <p className="pb-4 text-ink-600">{f.a}</p>
             </details>
@@ -112,10 +119,10 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      <section aria-labelledby="cta-heading" className="bg-brand-700 py-16 text-white">
+      <section aria-labelledby="cta-heading" className="relative isolate overflow-hidden bg-gradient-to-br from-brand-700 to-navy-900 py-16 text-white">
         <Container className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
-            <h2 id="cta-heading" className="text-3xl font-semibold">Your next interview starts here</h2>
+            <h2 id="cta-heading" className="text-3xl font-semibold text-white">Your next interview starts here</h2>
             <p className="text-brand-100">Sign up free and tell us which job you&apos;re going for.</p>
           </div>
           <ButtonLink href="/signup" size="lg" variant="inverse">

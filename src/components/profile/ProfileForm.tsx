@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Button, Card, TextField } from "@/components/ui";
+import { Button, Card, TextField, toast } from "@/components/ui";
 import { useProfile } from "@/data/hooks";
 import { defaultProfile, profileStore, type Profile } from "@/data/profile";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6">
-      <Card className="space-y-4">
+      <Card className="space-y-4 transition-shadow duration-200 focus-within:shadow-[var(--shadow-md)]">
         <h2 id={`${id}-title`} className="text-xl font-semibold">
           {title}
         </h2>
@@ -46,6 +46,7 @@ function Form({ initial, status, setStatus }: { initial: Profile; status: string
     event.preventDefault();
     profileStore.write(profile);
     setStatus("Profile saved.");
+    toast("Profile saved.");
   }
 
   return (
@@ -117,11 +118,12 @@ function Form({ initial, status, setStatus }: { initial: Profile; status: string
             setProfile(defaultProfile);
             profileStore.write(defaultProfile);
             setStatus("Profile reset to the demo data.");
+            toast("Profile reset to the demo data.");
           }}
         >
           Reset demo data
         </Button>
-        <p role="status" className="text-sm font-medium text-success-700">
+        <p className="text-sm font-medium text-success-700">
           {status}
         </p>
       </div>

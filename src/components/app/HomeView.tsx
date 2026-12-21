@@ -54,8 +54,8 @@ export function HomeView() {
         aria-label="Dashboard"
         className={
           showDashboard
-            ? "absolute inset-x-0 bottom-0 top-28 z-30 overflow-y-auto border-t border-border bg-surface-muted shadow-xl md:left-72 md:top-16 xl:static xl:w-80 xl:shadow-none"
-            : "hidden w-80 shrink-0 overflow-y-auto border-l border-border bg-surface-muted xl:block"
+            ? "absolute inset-x-0 bottom-0 top-28 z-30 overflow-y-auto border-t border-border bg-white shadow-[var(--shadow-lg)] animate-slide-in-right md:left-72 md:top-16 xl:static xl:w-80 xl:animate-none xl:border-l xl:border-t-0 xl:shadow-none"
+            : "hidden w-80 shrink-0 overflow-y-auto border-l border-border bg-white xl:block"
         }
       >
         <DashboardPanel />

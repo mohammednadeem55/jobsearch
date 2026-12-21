@@ -7,3 +7,7 @@ export { TextField } from "./TextField";
 export { VisuallyHidden } from "./VisuallyHidden";
 export { Logo } from "./Logo";
 export { ProgressBar } from "./ProgressBar";
+export { Icon, type IconName } from "./Icon";
+export { Skeleton } from "./Skeleton";
+export { Toaster, toast } from "./Toaster";
+export { ProgressRing } from "./ProgressRing";

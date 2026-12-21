@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-white/80 backdrop-blur-md">
       <Container className="flex h-16 items-center justify-between gap-4">
         <Logo />
         <nav aria-label="Main" className="hidden md:block">
@@ -13,7 +13,7 @@ export function SiteHeader() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium text-ink-700 hover:bg-surface-muted hover:text-ink-900"
+                  className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-3 text-sm font-medium text-ink-700 transition-colors hover:bg-brand-50 hover:text-navy-900"
                 >
                   {item.label}
                 </Link>

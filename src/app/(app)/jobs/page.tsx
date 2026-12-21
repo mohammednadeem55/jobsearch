@@ -21,7 +21,7 @@ export default function JobsPage() {
             <ul className="grid gap-4 sm:grid-cols-2">
               {inDomain.map((job) => (
                 <li key={job.id}>
-                  <Card className="relative flex h-full flex-col gap-3 focus-within:ring-2 focus-within:ring-brand-700 hover:border-brand-700">
+                  <Card interactive className="relative flex h-full flex-col gap-3 focus-within:ring-2 focus-within:ring-brand-700">
                     <h3 className="text-lg font-semibold">
                       {/* The link covers the whole card so the card is one click target. */}
                       <Link href={`/jobs/${job.id}`} className="text-brand-700 underline underline-offset-4 after:absolute after:inset-0 focus:outline-none">

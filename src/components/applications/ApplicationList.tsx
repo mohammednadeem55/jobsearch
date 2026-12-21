@@ -67,10 +67,10 @@ export function ApplicationList() {
             const job = jobFor(app);
             return (
               <li key={app.id}>
-                <Card className="space-y-2 p-4">
+                <Card interactive className="relative space-y-2 p-4 focus-within:ring-2 focus-within:ring-brand-700">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="font-semibold">
-                      <Link href={applicationHref(app)} className="text-brand-700 underline underline-offset-4">
+                      <Link href={applicationHref(app)} className="text-brand-700 underline underline-offset-4 after:absolute after:inset-0 focus:outline-none">
                         {job.title} at {job.company}
                       </Link>
                     </h3>

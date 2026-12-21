@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Logo } from "@/components/ui";
+import { Button, Icon, Logo, Toaster } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import { SideNav } from "./SideNav";
 
 /**
@@ -31,26 +32,30 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [open]);
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-white">
+    <div className="flex h-dvh overflow-hidden bg-canvas">
+      {/* Below md the sidebar is a drawer that slides in; "invisible" keeps it out of the tab order when closed. */}
       <aside
         id="app-sidebar"
         aria-label="Sidebar"
-        className={
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 w-72 shrink-0 border-r border-border bg-white shadow-[var(--shadow-lg)]",
+          "md:visible md:static md:z-auto md:translate-x-0 md:shadow-none md:transition-none",
+          // Opening: visible at once (so focus can move in), then slide. Closing: slide, then hide.
           open
-            ? "fixed inset-y-0 left-0 z-50 w-72 border-r border-border bg-white shadow-xl"
-            : "hidden w-72 shrink-0 border-r border-border bg-white md:block"
-        }
+            ? "visible translate-x-0 [transition:transform_200ms_var(--ease-out),visibility_0s]"
+            : "invisible -translate-x-full [transition:transform_200ms_var(--ease-out),visibility_0s_linear_200ms]",
+        )}
       >
         <Suspense>
           <SideNav onNavigate={() => setOpen(false)} />
         </Suspense>
       </aside>
       {open && (
-        <div aria-hidden="true" className="fixed inset-0 z-40 bg-ink-900/40 md:hidden" onClick={() => setOpen(false)} />
+        <div aria-hidden="true" className="fixed inset-0 z-40 bg-navy-900/40 backdrop-blur-[2px] animate-fade md:hidden" onClick={() => setOpen(false)} />
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center gap-2 border-b border-border px-3 md:hidden">
+        <header className="flex h-14 items-center gap-2 border-b border-border bg-white/90 px-3 backdrop-blur md:hidden">
           <Button
             ref={menuButton}
             variant="ghost"
@@ -58,12 +63,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-controls="app-sidebar"
             onClick={() => setOpen((v) => !v)}
           >
-            <span aria-hidden="true">☰</span> Menu
+            <Icon name="menu" /> Menu
           </Button>
           <Logo href="/home" />
         </header>
         <div className="flex min-h-0 flex-1">{children}</div>
       </div>
+      <Toaster />
     </div>
   );
 }
