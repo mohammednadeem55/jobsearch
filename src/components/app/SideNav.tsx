@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { buttonClasses, Logo } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { notifications, recentChats, user } from "@/data/dashboard";
+import { notifications, recentChats } from "@/data/dashboard";
+import { clearSession, initials, useSession } from "@/lib/session";
 import { features } from "@/lib/features";
 
 const unread = notifications.filter((n) => n.unread).length;
@@ -21,6 +22,14 @@ const itemClasses =
 
 export function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const user = useSession();
+
+  function logOut() {
+    clearSession();
+    onNavigate?.();
+    router.push("/");
+  }
 
   return (
     <div className="flex h-full flex-col gap-6 p-4">
@@ -113,15 +122,19 @@ export function SideNav({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="flex items-center gap-3 border-t border-border pt-4">
         <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-brand-100 font-semibold text-brand-800">
-          {user.initials}
+          {initials(user.name)}
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{user.name}</p>
           <p className="truncate text-xs text-ink-600">{user.email}</p>
         </div>
-        <Link href="/" className="inline-flex min-h-11 items-center px-2 text-sm text-brand-700 underline underline-offset-4">
+        <button
+          type="button"
+          onClick={logOut}
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] px-2 text-sm text-brand-700 underline underline-offset-4 hover:bg-brand-50"
+        >
           Log out
-        </Link>
+        </button>
       </div>
     </div>
   );

@@ -1,7 +1,5 @@
 /** Mock data for the signed-in experience until there is a backend. */
 
-export const user = { name: "Aarav", initials: "A", email: "aarav@example.com" };
-
 export const stats = [
   { id: "applied", label: "Applied", value: 4, hint: "Resumes sent" },
   { id: "pending", label: "Pending", value: 2, hint: "Waiting on company" },

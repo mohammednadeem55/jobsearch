@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ChatWorkspace } from "@/components/chat";
 import { DashboardPanel } from "@/components/dashboard";
 import { Button } from "@/components/ui";
-import { user } from "@/data/dashboard";
+import { firstName, useSession } from "@/lib/session";
 
 /**
  * Chat in the middle, dashboard on the right.
@@ -13,6 +13,7 @@ import { user } from "@/data/dashboard";
  */
 export function HomeView() {
   const [showDashboard, setShowDashboard] = useState(false);
+  const user = useSession();
   // /home?prompt=... (from a Prepare page) pre-fills the message box.
   const prompt = useSearchParams().get("prompt") ?? undefined;
 
@@ -29,7 +30,7 @@ export function HomeView() {
             {showDashboard ? "Hide dashboard" : "Show dashboard"}
           </Button>
         </div>
-        <ChatWorkspace userName={user.name} initialPrompt={prompt} />
+        <ChatWorkspace userName={firstName(user.name)} initialPrompt={prompt} />
       </main>
       <aside
         id="dashboard"

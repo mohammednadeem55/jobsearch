@@ -2,62 +2,68 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import { Button, Card, TextField } from "@/components/ui";
+import { demoUser, setSession } from "@/lib/session";
 
 type Mode = "signup" | "login";
-type Errors = Partial<Record<"name" | "email" | "password", string>>;
 
 const copy = {
   signup: { title: "Create your account", submit: "Sign up", switchText: "Already have an account?", switchLink: "Log in", switchHref: "/login" },
   login: { title: "Welcome back", submit: "Log in", switchText: "New to Jobsearch?", switchLink: "Sign up", switchHref: "/signup" },
 } as const;
 
+function nameFromEmail(email: string) {
+  const local = email.split("@")[0]?.trim();
+  return local ? local.charAt(0).toUpperCase() + local.slice(1) : "";
+}
+
 /**
- * Sign up / log in form. Accounts are mocked for now: a valid submit goes
- * straight to /home. Swap the submit handler for a real auth call later.
+ * Sign up / log in form. Accounts are fully mocked: any input (even empty)
+ * signs in, stores a mock session and goes to /home. Swap for real auth later.
  */
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
-  const [errors, setErrors] = useState<Errors>({});
   const text = copy[mode];
+
+  function signIn(name: string, email: string) {
+    setSession({ name, email });
+    router.push("/home");
+  }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const next: Errors = {};
-    if (mode === "signup" && !String(data.get("name") ?? "").trim()) next.name = "Enter your name.";
-    if (!/^\S+@\S+\.\S+$/.test(String(data.get("email") ?? ""))) next.email = "Enter an email address like name@example.com.";
-    if (String(data.get("password") ?? "").length < 8) next.password = "Use at least 8 characters.";
-    setErrors(next);
-
-    const firstInvalid = Object.keys(next)[0];
-    if (firstInvalid) {
-      // Move focus to the first problem so keyboard and screen reader users find it (3.3.1).
-      event.currentTarget.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
-      return;
-    }
-    router.push("/home");
+    const email = String(data.get("email") ?? "").trim();
+    const name = String(data.get("name") ?? "").trim() || nameFromEmail(email) || demoUser.name;
+    signIn(name, email || demoUser.email);
   }
 
   return (
     <Card className="w-full max-w-md space-y-6 p-8">
       <h1 className="text-2xl font-semibold">{text.title}</h1>
+      <p className="rounded-[var(--radius-control)] bg-brand-50 px-4 py-3 text-sm text-ink-900">
+        Demo mode: any details work and nothing is saved.
+      </p>
       <form onSubmit={onSubmit} noValidate className="space-y-5">
-        {mode === "signup" && (
-          <TextField label="Full name" name="name" autoComplete="name" error={errors.name} />
-        )}
-        <TextField label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
+        {mode === "signup" && <TextField label="Full name" name="name" autoComplete="name" />}
+        <TextField label="Email" name="email" type="email" autoComplete="email" />
         <TextField
           label="Password"
           name="password"
           type="password"
           autoComplete={mode === "signup" ? "new-password" : "current-password"}
-          hint={mode === "signup" ? "At least 8 characters." : undefined}
-          error={errors.password}
         />
         <Button type="submit" className="w-full">
           {text.submit}
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          className="w-full"
+          onClick={() => signIn(demoUser.name, demoUser.email)}
+        >
+          Continue with demo account
         </Button>
       </form>
       <p className="text-sm text-ink-600">
