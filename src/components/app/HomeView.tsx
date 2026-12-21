@@ -1,11 +1,13 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChatWorkspace } from "@/components/chat";
 import { DashboardPanel } from "@/components/dashboard";
 import { Button } from "@/components/ui";
+import { getChat } from "@/data/chats";
 import { firstName, useSession } from "@/lib/session";
+import { NEW_CHAT_EVENT } from "./SideNav";
 
 /**
  * Chat in the middle, dashboard on the right.
@@ -15,7 +17,17 @@ export function HomeView() {
   const [showDashboard, setShowDashboard] = useState(false);
   const user = useSession();
   // /home?prompt=... (from a Prepare page) pre-fills the message box.
-  const prompt = useSearchParams().get("prompt") ?? undefined;
+  const params = useSearchParams();
+  const prompt = params.get("prompt") ?? undefined;
+  // /home?chat=c1 opens a saved conversation from "Recent chats".
+  const saved = getChat(params.get("chat"));
+  // Bumped by "New chat" so the chat resets even when the URL stays /home.
+  const [fresh, setFresh] = useState(0);
+  useEffect(() => {
+    const reset = () => setFresh((n) => n + 1);
+    window.addEventListener(NEW_CHAT_EVENT, reset);
+    return () => window.removeEventListener(NEW_CHAT_EVENT, reset);
+  }, []);
 
   return (
     <>
@@ -30,7 +42,12 @@ export function HomeView() {
             {showDashboard ? "Hide dashboard" : "Show dashboard"}
           </Button>
         </div>
-        <ChatWorkspace userName={firstName(user.name)} initialPrompt={prompt} />
+        <ChatWorkspace
+          key={`${saved?.id ?? "new"}-${fresh}`}
+          userName={firstName(user.name)}
+          initialPrompt={prompt}
+          initialMessages={saved?.messages}
+        />
       </main>
       <aside
         id="dashboard"

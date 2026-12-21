@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { SavedMessage } from "@/data/chats";
 import { getMockReply, initialChatState, type ChatState } from "@/data/mockChat";
 import { ChatMessage, type ChatRole } from "./ChatMessage";
 import { Composer } from "./Composer";
@@ -20,11 +21,19 @@ const TYPING_DELAY_MS = 700;
  * The main chat area. Replies come from the mock assistant (getMockReply)
  * until the AI is connected; swap that call for the chat API later.
  */
-export function ChatWorkspace({ userName, initialPrompt }: { userName: string; initialPrompt?: string }) {
-  const [messages, setMessages] = useState<Message[]>([]);
+export function ChatWorkspace({
+  userName,
+  initialPrompt,
+  initialMessages = [],
+}: {
+  userName: string;
+  initialPrompt?: string;
+  initialMessages?: SavedMessage[];
+}) {
+  const [messages, setMessages] = useState<Message[]>(() => initialMessages.map((m, i) => ({ id: i, ...m })));
   const [typing, setTyping] = useState(false);
   const chatState = useRef<ChatState>(initialChatState);
-  const nextId = useRef(0);
+  const nextId = useRef(initialMessages.length);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const endRef = useRef<HTMLDivElement>(null);
 
